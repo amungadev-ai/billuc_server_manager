@@ -1,0 +1,108 @@
+/* ============================================================
+   BSM Design System v0.1 — tokens.css
+   Adapted from "Design Spec — Master Baseline" (v1.0) for
+   Billuc Server Manager. Confirmed M0 decisions:
+     Appearance: Bold      Density: Compact (default)
+     Theme: Light + Dark   Baseline: BSM Design System v0.1
+   Tokens are semantic (--role), never literal. Components in
+   bsm.css reference these names only — no raw hex there.
+   ============================================================ */
+
+/* ---------- Foundations ---------- */
+:root{
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+
+  /* Type scale (rem, scales with density) */
+  --fs-display:3rem;--fs-h1:2.25rem;--fs-h2:1.75rem;--fs-h3:1.375rem;--fs-h4:1.125rem;
+  --fs-lg:1.125rem;--fs-base:1rem;--fs-sm:.875rem;--fs-xs:.75rem;
+  --lh-display:1.12;--lh-h1:1.18;--lh-h2:1.26;--lh-h3:1.34;--lh-h4:1.45;
+  --lh-lg:1.55;--lh-base:1.5;--lh-sm:1.45;--lh-xs:1.35;
+
+  /* Spacing — 4px base unit */
+  --sp-1:.25rem;--sp-2:.5rem;--sp-3:.75rem;--sp-4:1rem;--sp-5:1.25rem;--sp-6:1.5rem;
+  --sp-8:2rem;--sp-10:2.5rem;--sp-12:3rem;--sp-16:4rem;
+
+  /* Radius & control heights */
+  --r-sm:.25rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-full:999px;
+  --h-sm:2rem;--h-md:2.5rem;--h-lg:3rem;
+
+  /* Motion */
+  --dur-fast:120ms;--dur:180ms;--dur-slow:280ms;
+  --ease-std:cubic-bezier(.2,0,0,1);
+  --ease-enter:cubic-bezier(.2,.9,.3,1.2);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+
+  /* Z-index scale — never invent a z-index */
+  --z-dropdown:60;--z-sticky:100;--z-drawer:150;--z-modal:200;--z-toast:300;--z-tooltip:400;--z-ctx:500;
+}
+
+/* ---------- Theme: Light (default) ----------
+   Restrained SaaS surface: light page, white surfaces, dark
+   readable text, indigo primary, subtle borders, clear status. */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6fa;--surface:#fff;--surface-2:#f1f4f9;--surface-3:#e8edf5;
+  --border:#e3e8f0;--border-strong:#c9d2e0;
+  --text:#0d1526;--text-2:#5b6b84;--text-3:#8b98ad;
+  --primary:#4f46e5;--primary-hover:#4338ca;--primary-soft:#eceefe;
+  --on-primary:#fff;--on-danger:#fff;
+  --success:#0f766e;--success-soft:#d3f5f0;
+  --warning:#b45309;--warning-soft:#fdf0d5;
+  --danger:#dc2626;--danger-soft:#fee4e4;
+  --info:#0369a1;--info-soft:#e0f2fe;
+  --focus:#6366f1;
+  --shadow-sm:0 1px 2px rgba(13,21,38,.06),0 1px 3px rgba(13,21,38,.05);
+  --shadow-md:0 6px 16px rgba(13,21,38,.09);
+  --shadow-lg:0 20px 48px rgba(13,21,38,.16);
+}
+
+/* ---------- Theme: Dark ---------- */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0e14;--surface:#12161f;--surface-2:#181e2a;--surface-3:#212a3a;
+  --border:#252d3d;--border-strong:#38445c;
+  --text:#e9eef7;--text-2:#9aa8bf;--text-3:#6d7d95;
+  --primary:#7c86ff;--primary-hover:#949cff;--primary-soft:#1e2340;
+  --on-primary:#0b0e14;--on-danger:#1a0808;
+  --success:#34d399;--success-soft:#10291f;
+  --warning:#fbbf24;--warning-soft:#2a2110;
+  --danger:#f87171;--danger-soft:#2c1414;
+  --info:#38bdf8;--info-soft:#082733;
+  --focus:#8b93ff;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 6px 18px rgba(0,0,0,.45);
+  --shadow-lg:0 22px 50px rgba(0,0,0,.55);
+}
+
+:root{--focus-ring:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+
+/* ---------- BSM status aliases ----------
+   One vocabulary for workload/server state across the dashboard.
+   Components use --status-* only, so a palette change is one edit. */
+:root{
+  --status-running:var(--success);   --status-running-soft:var(--success-soft);
+  --status-building:var(--info);     --status-building-soft:var(--info-soft);
+  --status-deploying:var(--primary); --status-deploying-soft:var(--primary-soft);
+  --status-degraded:var(--warning);  --status-degraded-soft:var(--warning-soft);
+  --status-failed:var(--danger);     --status-failed-soft:var(--danger-soft);
+  --status-offline:var(--danger);    --status-offline-soft:var(--danger-soft);
+  --status-stopped:var(--text-2);    --status-stopped-soft:var(--surface-3);
+}
+
+/* ---------- Density ----------
+   Root font-size scales everything rem-based together. Never
+   shrink a single padding by hand — switch density instead.
+   BSM default: Compact (80%). */
+html[data-density="80"]{font-size:80%}   /* Compact  — BSM default */
+html[data-density="90"]{font-size:90%}   /* Default */
+html[data-density="100"]{font-size:100%} /* Comfortable */
+html[data-density="110"]{font-size:110%} /* Large */
+
+/* ---------- Appearance ----------
+   Bold (default): solid indigo primaries, 600-weight control
+   labels, present borders, clear status color.
+   Calm (optional soft-override): tonal primary, 500 labels —
+   for dense admin contexts that need less visual weight. */
+:root,[data-appearance="bold"]{ --appearance: bold }
+[data-appearance="calm"]{ --appearance: calm }

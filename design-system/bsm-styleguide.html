@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="en" data-density="80" data-theme="light" data-appearance="bold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSM Design System v0.1 — Styleguide</title>
+<style>
+/* ============================================================
+   BSM Design System v0.1 — tokens.css
+   Adapted from "Design Spec — Master Baseline" (v1.0) for
+   Billuc Server Manager. Confirmed M0 decisions:
+     Appearance: Bold      Density: Compact (default)
+     Theme: Light + Dark   Baseline: BSM Design System v0.1
+   Tokens are semantic (--role), never literal. Components in
+   bsm.css reference these names only — no raw hex there.
+   ============================================================ */
+
+/* ---------- Foundations ---------- */
+:root{
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+
+  /* Type scale (rem, scales with density) */
+  --fs-display:3rem;--fs-h1:2.25rem;--fs-h2:1.75rem;--fs-h3:1.375rem;--fs-h4:1.125rem;
+  --fs-lg:1.125rem;--fs-base:1rem;--fs-sm:.875rem;--fs-xs:.75rem;
+  --lh-display:1.12;--lh-h1:1.18;--lh-h2:1.26;--lh-h3:1.34;--lh-h4:1.45;
+  --lh-lg:1.55;--lh-base:1.5;--lh-sm:1.45;--lh-xs:1.35;
+
+  /* Spacing — 4px base unit */
+  --sp-1:.25rem;--sp-2:.5rem;--sp-3:.75rem;--sp-4:1rem;--sp-5:1.25rem;--sp-6:1.5rem;
+  --sp-8:2rem;--sp-10:2.5rem;--sp-12:3rem;--sp-16:4rem;
+
+  /* Radius & control heights */
+  --r-sm:.25rem;--r-md:.5rem;--r-lg:.75rem;--r-xl:1rem;--r-full:999px;
+  --h-sm:2rem;--h-md:2.5rem;--h-lg:3rem;
+
+  /* Motion */
+  --dur-fast:120ms;--dur:180ms;--dur-slow:280ms;
+  --ease-std:cubic-bezier(.2,0,0,1);
+  --ease-enter:cubic-bezier(.2,.9,.3,1.2);
+  --ease-exit:cubic-bezier(.4,0,1,1);
+
+  /* Z-index scale — never invent a z-index */
+  --z-dropdown:60;--z-sticky:100;--z-drawer:150;--z-modal:200;--z-toast:300;--z-tooltip:400;--z-ctx:500;
+}
+
+/* ---------- Theme: Light (default) ----------
+   Restrained SaaS surface: light page, white surfaces, dark
+   readable text, indigo primary, subtle borders, clear status. */
+:root,[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f6fa;--surface:#fff;--surface-2:#f1f4f9;--surface-3:#e8edf5;
+  --border:#e3e8f0;--border-strong:#c9d2e0;
+  --text:#0d1526;--text-2:#5b6b84;--text-3:#8b98ad;
+  --primary:#4f46e5;--primary-hover:#4338ca;--primary-soft:#eceefe;
+  --on-primary:#fff;--on-danger:#fff;
+  --success:#0f766e;--success-soft:#d3f5f0;
+  --warning:#b45309;--warning-soft:#fdf0d5;
+  --danger:#dc2626;--danger-soft:#fee4e4;
+  --info:#0369a1;--info-soft:#e0f2fe;
+  --focus:#6366f1;
+  --shadow-sm:0 1px 2px rgba(13,21,38,.06),0 1px 3px rgba(13,21,38,.05);
+  --shadow-md:0 6px 16px rgba(13,21,38,.09);
+  --shadow-lg:0 20px 48px rgba(13,21,38,.16);
+}
+
+/* ---------- Theme: Dark ---------- */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0e14;--surface:#12161f;--surface-2:#181e2a;--surface-3:#212a3a;
+  --border:#252d3d;--border-strong:#38445c;
+  --text:#e9eef7;--text-2:#9aa8bf;--text-3:#6d7d95;
+  --primary:#7c86ff;--primary-hover:#949cff;--primary-soft:#1e2340;
+  --on-primary:#0b0e14;--on-danger:#1a0808;
+  --success:#34d399;--success-soft:#10291f;
+  --warning:#fbbf24;--warning-soft:#2a2110;
+  --danger:#f87171;--danger-soft:#2c1414;
+  --info:#38bdf8;--info-soft:#082733;
+  --focus:#8b93ff;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 6px 18px rgba(0,0,0,.45);
+  --shadow-lg:0 22px 50px rgba(0,0,0,.55);
+}
+
+:root{--focus-ring:0 0 0 3px color-mix(in srgb,var(--focus) 30%,transparent)}
+
+/* ---------- BSM status aliases ----------
+   One vocabulary for workload/server state across the dashboard.
+   Components use --status-* only, so a palette change is one edit. */
+:root{
+  --status-running:var(--success);   --status-running-soft:var(--success-soft);
+  --status-building:var(--info);     --status-building-soft:var(--info-soft);
+  --status-deploying:var(--primary); --status-deploying-soft:var(--primary-soft);
+  --status-degraded:var(--warning);  --status-degraded-soft:var(--warning-soft);
+  --status-failed:var(--danger);     --status-failed-soft:var(--danger-soft);
+  --status-offline:var(--danger);    --status-offline-soft:var(--danger-soft);
+  --status-stopped:var(--text-2);    --status-stopped-soft:var(--surface-3);
+}
+
+/* ---------- Density ----------
+   Root font-size scales everything rem-based together. Never
+   shrink a single padding by hand — switch density instead.
+   BSM default: Compact (80%). */
+html[data-density="80"]{font-size:80%}   /* Compact  — BSM default */
+html[data-density="90"]{font-size:90%}   /* Default */
+html[data-density="100"]{font-size:100%} /* Comfortable */
+html[data-density="110"]{font-size:110%} /* Large */
+
+/* ---------- Appearance ----------
+   Bold (default): solid indigo primaries, 600-weight control
+   labels, present borders, clear status color.
+   Calm (optional soft-override): tonal primary, 500 labels —
+   for dense admin contexts that need less visual weight. */
+:root,[data-appearance="bold"]{ --appearance: bold }
+[data-appearance="calm"]{ --appearance: calm }
+
+</style>
+<style>
+/* ============================================================
+   BSM Design System v0.1 — bsm.css
+   Component layer. Requires tokens.css. Components reference
+   semantic tokens only. Class names follow the master baseline
+   (adapted): .btn, .field/.input, .tbl, .badge/.chip, .alert,
+   .drawer, .toast … plus BSM additions (.shell, .stat, .meter,
+   .chip--status, .log, .timeline, .empty).
+   ============================================================ */
+
+/* ==================== RESET ==================== */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:var(--fs-base);line-height:var(--lh-base);
+  color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+::selection{background:var(--primary-soft);color:var(--text)}
+
+/* ==================== TYPE ==================== */
+.t-display{font-size:var(--fs-display);line-height:var(--lh-display);font-weight:700;letter-spacing:-.02em}
+.t-h1{font-size:var(--fs-h1);line-height:var(--lh-h1);font-weight:700;letter-spacing:-.015em}
+.t-h2{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:600;letter-spacing:-.01em}
+.t-h3{font-size:var(--fs-h3);line-height:var(--lh-h3);font-weight:600}
+.t-h4{font-size:var(--fs-h4);line-height:var(--lh-h4);font-weight:600}
+.t-lg{font-size:var(--fs-lg);line-height:var(--lh-lg)}
+.t-body{font-size:var(--fs-base);line-height:var(--lh-base)}
+.t-sm{font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.t-xs{font-size:var(--fs-xs);line-height:var(--lh-xs)}
+.t-muted{color:var(--text-2)}
+.t-faint{color:var(--text-3)}
+.t-semi{font-weight:600}
+.overline{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)}
+code,.mono{font-family:var(--font-mono);font-size:.8125em;
+  background:var(--surface-3);color:var(--text-2);padding:.15em .4em;border-radius:var(--r-sm)}
+kbd{font-family:inherit;font-size:.75em;color:var(--text-3);background:var(--surface-2);
+  border:1px solid var(--border);border-radius:var(--r-sm);padding:.1rem .35rem}
+
+/* ==================== ICONS ==================== */
+.icon{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;
+  stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon--sm{width:1rem;height:1rem}
+.icon--lg{width:1.5rem;height:1.5rem}
+
+/* ==================== CARDS / GRIDS ==================== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:var(--sp-5);box-shadow:var(--shadow-sm)}
+.card__title{font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--sp-4);color:var(--text)}
+.card__note{font-size:var(--fs-xs);color:var(--text-3);margin-top:var(--sp-3);line-height:1.6}
+.card--flush{padding:0;overflow:hidden}
+.grid-2{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
+.grid-3{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+
+/* ==================== BUTTONS ==================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);
+  height:var(--h-md);padding:0 var(--sp-4);font-family:inherit;font-size:var(--fs-sm);font-weight:600;
+  line-height:1;color:var(--text);background:transparent;border:1px solid transparent;
+  border-radius:var(--r-md);cursor:pointer;white-space:nowrap;user-select:none;text-decoration:none;
+  transition:background-color var(--dur),border-color var(--dur),color var(--dur),
+    box-shadow var(--dur),transform var(--dur-fast)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.btn--sm{height:var(--h-sm);padding:0 var(--sp-3);font-size:var(--fs-xs)}
+.btn--lg{height:var(--h-lg);padding:0 var(--sp-6);font-size:var(--fs-base);font-weight:600}
+.btn--block{width:100%}
+.btn--icon{width:var(--h-md);padding:0}
+.btn--icon.btn--sm{width:var(--h-sm)}
+.btn--icon.btn--lg{width:var(--h-lg)}
+.btn--primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn--primary:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn--secondary{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+.btn--secondary:hover:not(:disabled){background:var(--surface-2);border-color:var(--text-3)}
+.btn--ghost{color:var(--text-2);font-weight:500}
+.btn--ghost:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
+.btn--danger{background:var(--danger);color:var(--on-danger);border-color:var(--danger)}
+.btn--danger:hover:not(:disabled){filter:brightness(.93)}
+.btn--soft{background:var(--primary-soft);color:var(--primary)}
+.btn--soft:hover:not(:disabled){filter:brightness(.96)}
+.btn--plain{height:auto;padding:0;border:0;background:none;color:var(--primary);
+  font-weight:500;font-size:inherit;text-decoration:underline;text-underline-offset:.18em;
+  text-decoration-thickness:1px;border-radius:var(--r-sm);display:inline;cursor:pointer}
+.btn--plain:hover{color:var(--primary-hover);text-decoration-thickness:2px}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center}
+.btn.is-loading{pointer-events:none}
+.btn.is-loading .btn__label{opacity:.75}
+.btn.is-loading .icon:not(.spinner){display:none}
+.spinner{width:1em;height:1em;flex:none;border-radius:50%;
+  border:2px solid currentColor;border-inline-end-color:transparent;
+  animation:spin .6s linear infinite;display:none}
+.btn.is-loading .spinner{display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Appearance: Calm softens the primary and secondary accents. */
+[data-appearance="calm"] .btn{font-weight:500}
+[data-appearance="calm"] .btn--primary{background:var(--primary-soft);color:var(--primary);border-color:transparent}
+[data-appearance="calm"] .btn--primary:hover:not(:disabled){
+  background:color-mix(in srgb,var(--primary) 14%,var(--primary-soft));border-color:transparent}
+[data-appearance="calm"] .btn--secondary{border-color:var(--border)}
+
+/* ==================== LINKS ==================== */
+.link{color:var(--primary);text-decoration:underline;text-underline-offset:.18em;
+  text-decoration-thickness:1px;transition:color var(--dur),text-decoration-thickness var(--dur)}
+.link:hover{color:var(--primary-hover);text-decoration-thickness:2px}
+.link--muted{color:var(--text-2);text-decoration-color:var(--border-strong)}
+.link--muted:hover{color:var(--text)}
+.link--external::after{content:"↗";margin-inline-start:.15em;font-size:.85em}
+
+/* ==================== INPUTS ==================== */
+.field{display:flex;flex-direction:column;gap:.375rem;min-width:0}
+.form-stack{display:flex;flex-direction:column;gap:var(--sp-4)}
+.label{font-size:var(--fs-sm);font-weight:500;color:var(--text)}
+.label .req{color:var(--danger);margin-left:2px}
+.hint{font-size:var(--fs-xs);color:var(--text-3);line-height:var(--lh-xs)}
+.hint--error{color:var(--danger)}
+.input,.textarea{width:100%;height:var(--h-md);padding:0 var(--sp-3);font-family:inherit;
+  font-size:var(--fs-sm);color:var(--text);background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:var(--r-md);
+  transition:border-color var(--dur),box-shadow var(--dur),background var(--dur)}
+.textarea{height:auto;min-height:5.5rem;padding:var(--sp-2) var(--sp-3);line-height:1.55;resize:vertical}
+.input::placeholder,.textarea::placeholder{color:var(--text-3)}
+.input:hover,.textarea:hover{border-color:var(--text-3)}
+.input:focus,.textarea:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus-ring)}
+.input[aria-invalid="true"]{border-color:var(--danger)}
+.input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 25%,transparent)}
+.input:disabled,.textarea:disabled{background:var(--surface-2);color:var(--text-3);cursor:not-allowed}
+.input:-webkit-autofill{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--surface) inset}
+.input-group{position:relative;display:flex;align-items:center}
+.input-group .icon{position:absolute;left:var(--sp-3);color:var(--text-3);pointer-events:none}
+.input-group .input{padding-left:calc(var(--sp-3) + 1.5rem)}
+.input-group kbd{position:absolute;right:var(--sp-2)}
+
+/* Native select, styled to match */
+.select-native{width:100%;height:var(--h-md);padding:0 var(--sp-3);font-family:inherit;
+  font-size:var(--fs-sm);color:var(--text);background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:var(--r-md);cursor:pointer;
+  transition:border-color var(--dur),box-shadow var(--dur)}
+.select-native:hover{border-color:var(--text-3)}
+.select-native:focus{outline:none;border-color:var(--primary);box-shadow:var(--focus-ring)}
+
+/* Custom select (button + listbox) */
+.select{position:relative}
+.select__trigger{width:100%;height:var(--h-md);display:flex;align-items:center;justify-content:space-between;
+  gap:var(--sp-2);padding:0 var(--sp-3);font-size:var(--fs-sm);font-weight:500;color:var(--text);text-align:left;
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-md);cursor:pointer;
+  transition:border-color var(--dur),box-shadow var(--dur)}
+.select__trigger:hover{border-color:var(--text-3)}
+.select__trigger[aria-expanded="true"]{border-color:var(--primary);box-shadow:var(--focus-ring)}
+.select__value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.select__chev{transition:transform var(--dur);color:var(--text-3)}
+.select__trigger[aria-expanded="true"] .select__chev{transform:rotate(180deg)}
+.select__menu{position:absolute;z-index:var(--z-dropdown);top:calc(100% + .375rem);left:0;right:0;
+  margin:0;padding:var(--sp-1);list-style:none;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-md);box-shadow:var(--shadow-md);max-height:14rem;overflow:auto;
+  animation:pop var(--dur) var(--ease-enter)}
+.select__menu [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);
+  padding:.5rem .625rem;border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text);cursor:pointer}
+.select__menu [role="option"]:hover,.select__menu [role="option"].is-hover{background:var(--surface-2)}
+.select__menu [role="option"][aria-selected="true"]{color:var(--primary);font-weight:500}
+.select__menu [role="option"][aria-selected="true"]::after{content:"";width:.5rem;height:.5rem;
+  border-radius:50%;background:var(--primary);flex:none}
+
+/* Check / radio */
+.check{appearance:none;-webkit-appearance:none;width:1.125rem;height:1.125rem;flex:none;
+  border:1.5px solid var(--border-strong);border-radius:.375rem;background-color:var(--surface);
+  background-position:center;background-repeat:no-repeat;background-size:.75rem;cursor:pointer;
+  transition:background-color var(--dur),border-color var(--dur)}
+.check:hover{border-color:var(--primary)}
+.check:checked{background-color:var(--primary);border-color:var(--primary);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5'/%3E%3C/svg%3E")}
+.check:indeterminate{background-color:var(--primary);border-color:var(--primary);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E")}
+.check:disabled{opacity:.5;cursor:not-allowed}
+.check--radio{border-radius:50%}
+.check--radio:checked{background-color:var(--primary);background-image:none;box-shadow:inset 0 0 0 2px var(--surface)}
+.check-row{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);cursor:pointer;padding:.35rem 0}
+
+/* Switch */
+.switch{position:relative;width:2.25rem;height:1.25rem;flex:none;border:0;border-radius:var(--r-full);
+  background:var(--border-strong);cursor:pointer;padding:0;transition:background-color var(--dur)}
+.switch__thumb{position:absolute;top:.1875rem;left:.1875rem;width:.875rem;height:.875rem;
+  border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform var(--dur)}
+.switch[aria-checked="true"]{background:var(--primary)}
+.switch[aria-checked="true"] .switch__thumb{transform:translateX(1rem)}
+.switch:disabled{opacity:.45;cursor:not-allowed}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);padding:var(--sp-3) 0}
+
+/* Segmented control */
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:2px}
+.seg button{border:0;background:transparent;color:var(--text-2);cursor:pointer;
+  font-size:var(--fs-xs);font-weight:500;padding:.3rem .55rem;border-radius:calc(var(--r-md) - 3px);
+  transition:background var(--dur),color var(--dur)}
+.seg button.is-active{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+.seg button:hover:not(.is-active){color:var(--text)}
+
+/* ==================== TABS ==================== */
+.tabs__list{display:flex;gap:var(--sp-1);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs__list::-webkit-scrollbar{display:none}
+.tabs__tab{position:relative;border:0;background:transparent;cursor:pointer;font-size:var(--fs-sm);
+  font-weight:500;color:var(--text-2);padding:var(--sp-3);white-space:nowrap;transition:color var(--dur)}
+.tabs__tab:hover{color:var(--text)}
+.tabs__tab.is-active{color:var(--primary)}
+.tabs__tab.is-active::after{content:"";position:absolute;left:var(--sp-2);right:var(--sp-2);
+  bottom:-1px;height:2px;background:var(--primary);border-radius:2px}
+.tabs__panel{display:none;padding-top:var(--sp-5)}
+.tabs__panel.is-active{display:block;animation:fade var(--dur) var(--ease-std)}
+
+/* ==================== BADGES & STATUS CHIPS ==================== */
+.badge{display:inline-flex;align-items:center;gap:.3rem;height:1.375rem;padding:0 .5rem;
+  border-radius:var(--r-full);font-size:var(--fs-xs);font-weight:500;
+  background:var(--surface-3);color:var(--text-2)}
+.badge--success{background:var(--success-soft);color:var(--success)}
+.badge--warning{background:var(--warning-soft);color:var(--warning)}
+.badge--danger{background:var(--danger-soft);color:var(--danger)}
+.badge--primary{background:var(--primary-soft);color:var(--primary)}
+.badge--info{background:var(--info-soft);color:var(--info)}
+
+/* BSM workload/server status — one vocabulary, always text+dot (never color-only) */
+.chip{display:inline-flex;align-items:center;gap:.35rem;height:1.5rem;padding:0 .55rem;
+  border-radius:var(--r-full);font-size:var(--fs-xs);font-weight:500;
+  background:var(--status-stopped-soft);color:var(--status-stopped)}
+.chip__dot{width:.4rem;height:.4rem;border-radius:50%;background:currentColor;flex:none}
+.chip--running{background:var(--status-running-soft);color:var(--status-running)}
+.chip--building{background:var(--status-building-soft);color:var(--status-building)}
+.chip--deploying{background:var(--status-deploying-soft);color:var(--status-deploying)}
+.chip--degraded{background:var(--status-degraded-soft);color:var(--status-degraded)}
+.chip--failed{background:var(--status-failed-soft);color:var(--status-failed)}
+.chip--offline{background:var(--status-offline-soft);color:var(--status-offline)}
+.chip--running .chip__dot,.chip--building .chip__dot,.chip--deploying .chip__dot{
+  animation:chipPulse 1.6s var(--ease-std) infinite}
+@keyframes chipPulse{50%{opacity:.35}}
+
+/* ==================== SKELETON ==================== */
+.skeleton{border-radius:var(--r-sm);
+  background:linear-gradient(90deg,var(--surface-2) 25%,var(--surface-3) 37%,var(--surface-2) 63%);
+  background-size:400% 100%;animation:shimmer 1.4s ease infinite;display:inline-block}
+.skeleton--text{height:.75rem;width:70%}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@keyframes fade{from{opacity:0}}
+
+/* ==================== STATS & METERS ==================== */
+.stats{display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:var(--sp-4);box-shadow:var(--shadow-sm);min-width:0}
+.stat__label{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-3)}
+.stat__value{font-size:var(--fs-h3);font-weight:600;line-height:var(--lh-h3);
+  font-variant-numeric:tabular-nums;margin-top:var(--sp-1)}
+.stat__meta{font-size:var(--fs-xs);color:var(--text-3);margin-top:var(--sp-1)}
+.meter{height:.375rem;border-radius:var(--r-full);background:var(--surface-3);overflow:hidden;margin-top:var(--sp-2)}
+.meter__fill{height:100%;border-radius:inherit;background:var(--primary);
+  transition:width var(--dur-slow) var(--ease-std)}
+.meter__fill--ok{background:var(--success)}
+.meter__fill--warn{background:var(--warning)}
+.meter__fill--crit{background:var(--danger)}
+
+/* ==================== APP SHELL ==================== */
+.shell{min-height:100dvh;display:grid;grid-template-columns:15rem minmax(0,1fr)}
+.shell__sidebar{position:sticky;top:0;height:100dvh;background:var(--surface);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:var(--z-drawer)}
+.shell__brand{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-4);
+  border-bottom:1px solid var(--border);font-weight:600;font-size:var(--fs-sm);white-space:nowrap}
+.shell__brand .specbar__dot{width:.625rem;height:.625rem;border-radius:50%;background:var(--primary);
+  box-shadow:0 0 0 4px var(--primary-soft);flex:none}
+.shell__nav{flex:1;overflow-y:auto;padding:var(--sp-3) var(--sp-2);display:flex;flex-direction:column;gap:2px}
+.shell__group-label{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-3);padding:var(--sp-4) var(--sp-2) var(--sp-1)}
+.nav-item{display:flex;align-items:center;gap:var(--sp-2);height:2.25rem;padding:0 var(--sp-2);
+  border-radius:var(--r-md);color:var(--text-2);font-size:var(--fs-sm);font-weight:500;cursor:pointer;
+  transition:background var(--dur),color var(--dur)}
+.nav-item:hover{background:var(--surface-2);color:var(--text)}
+.nav-item.is-active{background:var(--primary-soft);color:var(--primary)}
+.nav-item .icon{color:currentColor}
+.nav-item__badge{margin-left:auto;font-size:var(--fs-xs);font-weight:500;color:var(--text-3)}
+.shell__foot{padding:var(--sp-3);border-top:1px solid var(--border)}
+.shell__main{display:flex;flex-direction:column;min-width:0}
+.topbar{position:sticky;top:0;z-index:var(--z-sticky);display:flex;align-items:center;gap:var(--sp-3);
+  height:3.25rem;padding:0 var(--sp-5);background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar__title{font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__spacer{flex:1}
+.topbar__burger{display:none}
+.content{flex:1;padding:var(--sp-6) var(--sp-5);width:100%;max-width:88rem;margin:0 auto}
+.page-head{display:flex;align-items:flex-start;gap:var(--sp-4);margin-bottom:var(--sp-6);flex-wrap:wrap}
+.page-head h1{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:600;letter-spacing:-.01em}
+.page-head__sub{font-size:var(--fs-sm);color:var(--text-2);margin-top:var(--sp-1)}
+.page-head__actions{margin-left:auto;display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap}
+
+/* Sidebar collapse — per baseline collapse points */
+@media (max-width:1080px){
+  .shell{grid-template-columns:3.5rem minmax(0,1fr)}
+  .nav-item{justify-content:center;padding:0}
+  .nav-item__label,.nav-item__badge,.shell__group-label,.shell__brand-name,.shell__foot{display:none}
+}
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .shell__sidebar{position:fixed;left:0;top:0;bottom:0;width:16rem;height:100dvh;
+    transform:translateX(-100%);transition:transform var(--dur-slow) var(--ease-enter);
+    box-shadow:var(--shadow-lg);z-index:var(--z-drawer)}
+  .shell--nav-open .shell__sidebar{transform:translateX(0)}
+  .shell--nav-open .shell__scrim{display:block}
+  .nav-item{justify-content:flex-start;padding:0 var(--sp-2)}
+  .nav-item__label{display:inline}
+  .topbar__burger{display:inline-flex}
+  .topbar{height:3.25rem;padding:0 var(--sp-4)}
+  .content{padding:var(--sp-5) var(--sp-4)}
+}
+.shell__scrim{display:none;position:fixed;inset:0;z-index:calc(var(--z-drawer) - 1);
+  background:rgba(6,10,20,.5);backdrop-filter:blur(2px);border:0;padding:0;cursor:default}
+
+/* ==================== DATA TABLE ==================== */
+.tbl-bar{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-3)}
+.tbl-bar__spacer{margin-left:auto}
+.tbl-bar .search{position:relative;width:16rem}
+.tbl-bar .search .icon{position:absolute;left:var(--sp-3);top:50%;transform:translateY(-50%);
+  color:var(--text-3);pointer-events:none}
+.tbl-bar .search .input{padding-left:calc(var(--sp-3) + 1.5rem)}
+.tbl-wrap{position:relative;overflow-x:auto;margin:0 calc(var(--sp-4) * -1);padding:0 var(--sp-4)}
+table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-sm);min-width:44rem}
+.tbl th{text-align:left;font-size:var(--fs-xs);font-weight:500;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.05em;padding:var(--sp-2) var(--sp-3);
+  border-bottom:1px solid var(--border);position:relative;white-space:nowrap;user-select:none}
+.tbl th[data-sort] .col-label{cursor:pointer}
+.tbl th[data-sort] .col-label:hover{color:var(--text)}
+.tbl th[data-sort] .col-label::after{content:'';display:inline-block;margin-left:.4em;
+  border:4px solid transparent;border-bottom-color:var(--border-strong);
+  transform:translateY(-2px);opacity:.5;transition:opacity var(--dur),transform var(--dur)}
+.tbl th[aria-sort="ascending"]{color:var(--primary)}
+.tbl th[aria-sort="ascending"] .col-label::after{border-bottom-color:var(--primary);opacity:1}
+.tbl th[aria-sort="descending"]{color:var(--primary)}
+.tbl th[aria-sort="descending"] .col-label::after{border-top-color:var(--primary);
+  border-bottom-color:transparent;transform:translateY(2px);opacity:1}
+.tbl td{padding:var(--sp-3);border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{transition:background var(--dur)}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl tbody tr.is-selected{background:var(--primary-soft)}
+.tbl .cell-check{width:2.5rem}
+.tbl .cell-name{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.tbl .cell-name>.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  max-width:14rem;font-weight:500}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .cell-menu{width:2.5rem;text-align:right}
+.tbl-empty{padding:var(--sp-10) var(--sp-4);text-align:center}
+.tbl-empty h4{font-size:var(--fs-base);font-weight:600;margin-bottom:var(--sp-1)}
+.tbl-empty p{font-size:var(--fs-sm);color:var(--text-2)}
+.bulk-bar{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);
+  margin-bottom:var(--sp-3);background:var(--primary-soft);border:1px solid var(--primary);
+  border-radius:var(--r-md);font-size:var(--fs-sm);color:var(--text);
+  animation:pop var(--dur) var(--ease-enter)}
+.bulk-bar__count{font-weight:500;color:var(--primary)}
+.bulk-bar__actions{margin-left:auto;display:flex;gap:var(--sp-2)}
+.pagination{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;
+  padding-top:var(--sp-3);margin-top:var(--sp-3);border-top:1px solid var(--border);
+  font-size:var(--fs-sm);color:var(--text-2)}
+.pagination__info{margin-right:auto;font-size:var(--fs-sm)}
+.pagination__info strong{color:var(--text);font-weight:600}
+.pagination__pages{display:flex;gap:2px}
+.page-btn{min-width:2rem;height:2rem;padding:0 .5rem;border:1px solid transparent;
+  background:transparent;color:var(--text-2);border-radius:var(--r-sm);cursor:pointer;
+  font-size:var(--fs-sm);font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:background var(--dur),color var(--dur),border-color var(--dur)}
+.page-btn:hover:not(:disabled):not([aria-current]){background:var(--surface-2);color:var(--text)}
+.page-btn[aria-current="page"]{background:var(--primary);color:var(--on-primary);font-weight:500}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.page-btn--icon{padding:0;width:2rem}
+.page-size{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--text-3)}
+.page-size select{height:2rem;padding:0 var(--sp-2);font-family:inherit;font-size:var(--fs-xs);
+  color:var(--text);background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-sm);cursor:pointer}
+
+/* Row actions menu (dropdown from kebab) */
+.dropdown-btn{position:relative;display:inline-flex}
+.dropdown-btn__panel{position:absolute;z-index:var(--z-dropdown);top:calc(100% + 4px);right:0;
+  min-width:14rem;padding:var(--sp-2);background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow-md);
+  animation:pop var(--dur) var(--ease-enter)}
+.dropdown-btn__item{display:flex;align-items:center;gap:var(--sp-2);width:100%;
+  padding:.45rem .55rem;border:0;background:none;font-family:inherit;font-size:var(--fs-sm);
+  color:var(--text);text-align:left;cursor:pointer;border-radius:var(--r-sm);
+  transition:background var(--dur)}
+.dropdown-btn__item:hover{background:var(--surface-2)}
+.dropdown-btn__item .icon{color:var(--text-2)}
+.dropdown-btn__item--danger{color:var(--danger)}
+.dropdown-btn__item--danger .icon{color:var(--danger)}
+.dropdown-btn__divider{height:1px;background:var(--border);margin:var(--sp-1) 0}
+
+/* ==================== LOG VIEWER ==================== */
+.log{font-family:var(--font-mono);font-size:var(--fs-xs);line-height:1.65;color:var(--text-2);
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:var(--sp-3) var(--sp-4);overflow:auto;max-height:20rem}
+.log__line{display:flex;gap:var(--sp-3);white-space:pre-wrap;word-break:break-word}
+.log__time{color:var(--text-3);flex:none}
+.log__line--err{color:var(--danger)}
+.log__line--ok{color:var(--success)}
+.log__line--warn{color:var(--warning)}
+.log__head{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4);
+  border-bottom:1px solid var(--border);font-family:var(--font);font-size:var(--fs-xs);color:var(--text-3)}
+.log--boxed{padding:0}
+.log--boxed .log__body{padding:var(--sp-3) var(--sp-4);overflow:auto;max-height:20rem}
+
+/* ==================== TIMELINE (deployment history) ==================== */
+.timeline{display:flex;flex-direction:column}
+.timeline__item{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--border)}
+.timeline__item:last-child{border-bottom:0}
+.timeline__rail{flex:none;display:flex;flex-direction:column;align-items:center;padding-top:.4rem}
+.timeline__dot{width:.55rem;height:.55rem;border-radius:50%;background:var(--status-stopped);flex:none}
+.timeline__dot--running{background:var(--status-running)}
+.timeline__dot--building{background:var(--status-building)}
+.timeline__dot--deploying{background:var(--status-deploying)}
+.timeline__dot--failed{background:var(--status-failed)}
+.timeline__body{flex:1;min-width:0}
+.timeline__title{font-size:var(--fs-sm);font-weight:500}
+.timeline__meta{font-size:var(--fs-xs);color:var(--text-3);margin-top:.15rem}
+.timeline__side{margin-left:auto;text-align:right;flex:none}
+
+/* ==================== EMPTY STATES ==================== */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;
+  gap:var(--sp-2);padding:var(--sp-12) var(--sp-4)}
+.empty__icon{width:2.75rem;height:2.75rem;border-radius:var(--r-lg);
+  background:var(--surface-2);color:var(--text-3);display:grid;place-items:center}
+.empty h4{font-size:var(--fs-base);font-weight:600}
+.empty p{font-size:var(--fs-sm);color:var(--text-2);max-width:34rem;line-height:var(--lh-sm)}
+.empty .btn-row{margin-top:var(--sp-2)}
+
+/* ==================== ALERTS ==================== */
+.alert{display:flex;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-md);border:1px solid;align-items:flex-start}
+.alert__icon{flex:none;margin-top:.1rem}
+.alert__body{flex:1;min-width:0}
+.alert__title{font-size:var(--fs-sm);font-weight:600;margin-bottom:.15rem}
+.alert__msg{font-size:var(--fs-sm);line-height:var(--lh-sm)}
+.alert__actions{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
+.alert__close{background:none;border:0;padding:.25rem;color:inherit;cursor:pointer;
+  border-radius:var(--r-sm);opacity:.7;display:grid;place-items:center}
+.alert__close:hover{opacity:1;background:color-mix(in srgb,currentColor 10%,transparent)}
+.alert--info{background:var(--info-soft);border-color:color-mix(in srgb,var(--info) 30%,transparent);color:var(--info)}
+.alert--success{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 30%,transparent);color:var(--success)}
+.alert--warning{background:var(--warning-soft);border-color:color-mix(in srgb,var(--warning) 30%,transparent);color:var(--warning)}
+.alert--danger{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 30%,transparent);color:var(--danger)}
+.alert--info .alert__msg,.alert--success .alert__msg,.alert--warning .alert__msg,.alert--danger .alert__msg{color:var(--text)}
+
+/* ==================== TOASTS ==================== */
+.toast-stack{position:fixed;left:50%;bottom:var(--sp-6);transform:translateX(-50%);
+  z-index:var(--z-toast);display:flex;flex-direction:column;gap:var(--sp-2);
+  align-items:center;pointer-events:none;max-width:calc(100vw - 2rem)}
+.toast{display:flex;align-items:center;gap:var(--sp-3);
+  padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  background:var(--text);color:var(--bg);font-size:var(--fs-sm);font-weight:500;
+  border-radius:var(--r-md);box-shadow:var(--shadow-lg);
+  pointer-events:auto;position:relative;overflow:hidden;
+  animation:toastIn var(--dur-slow) var(--ease-enter);max-width:100%}
+.toast.is-out{animation:toastOut var(--dur) var(--ease-exit) forwards}
+.toast__msg{flex:1;min-width:0}
+.toast__action{height:1.75rem;padding:0 .6rem;border:0;
+  background:color-mix(in srgb,var(--bg) 22%,transparent);color:var(--bg);
+  font-family:inherit;font-size:var(--fs-xs);font-weight:600;
+  border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;
+  transition:background var(--dur)}
+.toast__action:hover{background:color-mix(in srgb,var(--bg) 32%,transparent)}
+.toast__close{width:1.5rem;height:1.5rem;padding:0;border:0;background:transparent;
+  color:var(--bg);opacity:.6;cursor:pointer;border-radius:var(--r-sm);
+  display:grid;place-items:center;transition:background var(--dur),opacity var(--dur)}
+.toast__close:hover{background:color-mix(in srgb,var(--bg) 18%,transparent);opacity:1}
+.toast--success{background:var(--success);color:#fff}
+.toast--error{background:var(--danger);color:#fff}
+.toast__progress{position:absolute;left:0;bottom:0;height:2px;
+  background:color-mix(in srgb,var(--bg) 40%,transparent);
+  border-radius:0 0 var(--r-md) var(--r-md);width:100%}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* ==================== DRAWER / BOTTOM SHEET ==================== */
+.drawer{position:fixed;inset:0;z-index:var(--z-modal)}
+.drawer[hidden]{display:none!important}
+.drawer__scrim{position:absolute;inset:0;background:rgba(6,10,20,.5);
+  backdrop-filter:blur(2px);animation:fade var(--dur) var(--ease-std);border:0;padding:0;cursor:default}
+.drawer__panel{position:absolute;background:var(--surface);box-shadow:var(--shadow-lg);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:transform var(--dur-slow) var(--ease-enter)}
+.drawer__panel--right{top:0;right:0;bottom:0;width:min(26rem,100%);transform:translateX(100%)}
+.drawer.is-open .drawer__panel--right{transform:translateX(0)}
+.drawer__panel--bottom{left:0;right:0;bottom:0;max-height:85vh;
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding-bottom:env(safe-area-inset-bottom,0);transform:translateY(100%)}
+.drawer.is-open .drawer__panel--bottom{transform:translateY(0)}
+.drawer__panel--bottom::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  width:2.5rem;height:4px;border-radius:var(--r-full);background:var(--border-strong)}
+.drawer__head{display:flex;align-items:center;gap:var(--sp-3);
+  padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--border)}
+.drawer__panel--bottom .drawer__head{padding-top:var(--sp-6)}
+.drawer__head h3{flex:1;font-size:var(--fs-h4);font-weight:600}
+.drawer__body{padding:var(--sp-5);flex:1;overflow-y:auto}
+.drawer__foot{padding:var(--sp-3) var(--sp-5);border-top:1px solid var(--border);
+  display:flex;justify-content:flex-end;gap:var(--sp-2)}
+
+/* ==================== COMMAND PALETTE ==================== */
+.cmdk-overlay{position:fixed;inset:0;z-index:var(--z-modal);display:grid;
+  align-items:start;justify-items:center;padding:12vh var(--sp-4) var(--sp-4);
+  background:rgba(6,10,20,.45);backdrop-filter:blur(2px);animation:fade var(--dur) var(--ease-std)}
+.cmdk{width:min(36rem,100%);background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);box-shadow:var(--shadow-lg);overflow:hidden;
+  animation:pop var(--dur) var(--ease-enter);display:flex;flex-direction:column;max-height:70vh}
+.cmdk__input-row{display:flex;align-items:center;gap:var(--sp-2);
+  padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border)}
+.cmdk__input{flex:1;border:0;background:transparent;color:var(--text);
+  font-family:inherit;font-size:var(--fs-base);outline:none}
+.cmdk__input::placeholder{color:var(--text-3)}
+.cmdk__list{flex:1;overflow-y:auto;padding:var(--sp-2);margin:0;list-style:none}
+.cmdk__group-label{font-size:var(--fs-xs);font-weight:600;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.06em;padding:var(--sp-2) var(--sp-2) var(--sp-1)}
+.cmdk__item{display:flex;align-items:center;gap:var(--sp-3);padding:.55rem .6rem;
+  border-radius:var(--r-sm);font-size:var(--fs-sm);color:var(--text);cursor:pointer}
+.cmdk__item .icon{color:var(--text-2)}
+.cmdk__item.is-hover,.cmdk__item:hover{background:var(--surface-2)}
+.cmdk__item kbd{margin-left:auto;font-size:.625rem}
+.cmdk__empty{padding:var(--sp-6) var(--sp-4);text-align:center;color:var(--text-3);font-size:var(--fs-sm)}
+.cmdk__foot{display:flex;gap:var(--sp-4);padding:var(--sp-2) var(--sp-4);
+  border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text-3)}
+.cmdk__foot span{display:inline-flex;align-items:center;gap:.3rem}
+
+/* ==================== TOOLTIP ==================== */
+[data-tooltip]{position:relative}
+[data-tooltip]::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%) translateY(4px);z-index:var(--z-tooltip);padding:.4rem .6rem;
+  border-radius:var(--r-sm);background:var(--text);color:var(--bg);
+  font-size:var(--fs-xs);font-weight:500;white-space:nowrap;line-height:1.4;
+  opacity:0;pointer-events:none;max-width:20rem;
+  transition:opacity var(--dur) var(--ease-std),transform var(--dur) var(--ease-std)}
+[data-tooltip]:hover::after,[data-tooltip]:focus-visible::after{
+  opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ==================== RESPONSIVE & MOTION ==================== */
+@media (max-width:680px){
+  .input,.textarea,.select__trigger,.select-native{font-size:1rem} /* prevent iOS zoom */
+  .tbl-bar .search{width:100%}
+  .page-head__actions{margin-left:0;width:100%}
+  .drawer__panel--right{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .spinner,.skeleton{animation-duration:2.4s!important}
+  .chip--running .chip__dot,.chip--building .chip__dot,.chip--deploying .chip__dot{animation:none!important}
+}
+@media (forced-colors:active){
+  .btn,.input,.select__trigger,.select-native{border:1px solid ButtonText}
+  .btn--primary{background:ButtonFace;color:ButtonText}
+  .switch[aria-checked="true"]{background:Highlight}
+}
+
+</style>
+<style>
+/* ============ Styleguide chrome (demo-only, not shipped) ============ */
+.specbar{position:sticky;top:0;z-index:var(--z-sticky);
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.specbar__inner{max-width:88rem;margin:0 auto;padding:var(--sp-2) var(--sp-5);
+  display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.specbar__brand{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-sm);white-space:nowrap}
+.specbar__brand strong{font-weight:600}
+.specbar__ver{color:var(--text-3);font-size:var(--fs-xs)}
+.specbar__dot{width:.625rem;height:.625rem;border-radius:50%;background:var(--primary);
+  box-shadow:0 0 0 4px var(--primary-soft)}
+.specbar__controls{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-left:auto}
+.specbar__ctl{display:inline-flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--text-3)}
+.section{max-width:88rem;margin:0 auto;padding:var(--sp-12) var(--sp-5);border-bottom:1px solid var(--border)}
+.section:last-of-type{border-bottom:0}
+.section__head{max-width:44rem;margin-bottom:var(--sp-8)}
+.section__head .overline{display:block;margin-bottom:var(--sp-2)}
+.section__head h2{margin-bottom:var(--sp-2)}
+.section__head p{color:var(--text-2);font-size:var(--fs-sm)}
+.demo-grid{display:grid;gap:var(--sp-4);grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
+.type-row{display:grid;grid-template-columns:11rem 1fr;gap:var(--sp-4);align-items:baseline;
+  padding:var(--sp-3) 0;border-bottom:1px dashed var(--border)}
+.type-row:last-child{border-bottom:0}
+.type-row__meta{display:flex;flex-direction:column;gap:2px}
+.type-row__meta span{font-size:var(--fs-xs);color:var(--text-3)}
+.type-row__sample{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.space-row{display:flex;align-items:center;gap:var(--sp-3);padding:.3rem 0;font-size:var(--fs-xs)}
+.space-row code{min-width:4.5rem}
+.space-bar{height:.75rem;background:var(--primary);opacity:.7;border-radius:2px;flex:none}
+.space-row span{color:var(--text-3)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:var(--sp-2)}
+.swatch{border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.swatch__chip{height:2.5rem;border-bottom:1px solid var(--border)}
+.swatch__meta{padding:var(--sp-2);font-size:var(--fs-xs);line-height:1.35}
+.swatch__meta b{display:block;font-weight:500;color:var(--text)}
+.swatch__hex{color:var(--text-3);font-family:var(--font-mono);font-size:.6875rem}
+.btn-matrix{display:flex;flex-wrap:wrap;gap:var(--sp-4);align-items:flex-end}
+.btn-matrix__col{display:flex;flex-direction:column;gap:var(--sp-2)}
+.btn-matrix__col .overline{font-size:.625rem}
+.frame{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+.shell--preview{height:30rem;min-height:0}
+.shell--preview .shell__sidebar{position:relative;height:auto}
+.shell--preview .topbar{position:relative}
+.tbl-demo{padding:var(--sp-4)}
+.spec-table td{white-space:nowrap}
+@media (max-width:680px){
+  .section{padding:var(--sp-10) var(--sp-4)}
+  .specbar__inner{padding:var(--sp-2) var(--sp-4)}
+  .type-row{grid-template-columns:1fr}
+  .shell--preview{height:24rem}
+}
+</style>
+</head>
+<body>
+
+<!-- icon sprite -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5v13c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8v-13M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/></symbol>
+  <symbol id="i-x-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l11-7L7 5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0 -4 4m4-4 4 4M4 20h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-6M19 5v6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></symbol>
+</svg>
+
+<!-- ============ SPEC BAR ============ -->
+<header class="specbar">
+  <div class="specbar__inner">
+    <div class="specbar__brand"><span class="specbar__dot"></span><strong>BSM Design System</strong><span class="specbar__ver">v0.1</span></div>
+    <div class="specbar__controls">
+      <span class="specbar__ctl">Appearance</span>
+      <div class="seg" id="seg-appearance" role="group" aria-label="Appearance">
+        <button class="is-active" data-appearance-opt="bold">Bold</button><button data-appearance-opt="calm">Calm</button>
+      </div>
+      <span class="specbar__ctl">Density</span>
+      <div class="seg" id="seg-density" role="group" aria-label="Density">
+        <button class="is-active" data-density-opt="80">Compact</button><button data-density-opt="90">Default</button><button data-density-opt="100">Comfortable</button><button data-density-opt="110">Large</button>
+      </div>
+      <span class="specbar__ctl">Theme</span>
+      <div class="seg" id="seg-theme" role="group" aria-label="Theme">
+        <button class="is-active" data-theme-opt="light">Light</button><button data-theme-opt="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="section" id="overview">
+  <div class="section__head">
+    <span class="overline">Overview</span>
+    <h2 class="t-h2">Billuc Server Manager — Design System v0.1</h2>
+    <p>Restrained SaaS interface for an infrastructure dashboard: light background, white surfaces, dark readable text, indigo primary actions, subtle borders, clear status colors. Professional, calm, precise, approachable.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="card">
+      <div class="card__title">Confirmed M0 decisions</div>
+      <table class="tbl spec-table" style="min-width:0">
+        <tbody>
+          <tr><td class="t-muted">Appearance</td><td><strong>Bold</strong> (default) · Calm optional</td></tr>
+          <tr><td class="t-muted">Density</td><td><strong>Compact</strong> — <code>data-density="80"</code></td></tr>
+          <tr><td class="t-muted">Theme</td><td><strong>Light</strong> (default) · Dark</td></tr>
+          <tr><td class="t-muted">Baseline</td><td>Master Baseline v1.0, adapted</td></tr>
+        </tbody>
+      </table>
+      <p class="card__note">Try the toggles in the top bar — every component on this page is theme-, density- and appearance-aware.</p>
+    </div>
+    <div class="card">
+      <div class="card__title">Files</div>
+      <p class="t-sm t-muted" style="margin-bottom:var(--sp-3)"><code>tokens.css</code> — semantic tokens (type, space, radius, motion, z-index, light/dark themes, status aliases, density, appearance).<br><br><code>bsm.css</code> — reset + components. Reference tokens only; no raw hex.</p>
+      <p class="card__note">Class names follow the master baseline where components are shared (<code>.btn</code>, <code>.field</code>, <code>.tbl</code>, <code>.alert</code>, <code>.drawer</code>…) so baseline knowledge transfers. BSM additions: <code>.shell</code>, <code>.stat</code>, <code>.meter</code>, <code>.chip--*</code>, <code>.log</code>, <code>.timeline</code>, <code>.empty</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLOR ============ -->
+<section class="section" id="color">
+  <div class="section__head">
+    <span class="overline">Foundations</span>
+    <h2 class="t-h2">Color tokens</h2>
+    <p>Semantic roles, WCAG AA targets (body 4.5:1, UI 3:1). Hex labels update live from the active theme.</p>
+  </div>
+  <p class="overline" style="margin-bottom:var(--sp-2)">Surfaces &amp; text</p>
+  <div class="swatches" data-token-list="bg,surface,surface-2,surface-3,border,border-strong,text,text-2,text-3"></div>
+  <p class="overline" style="margin:var(--sp-6) 0 var(--sp-2)">Primary</p>
+  <div class="swatches" data-token-list="primary,primary-hover,primary-soft,on-primary,focus"></div>
+  <p class="overline" style="margin:var(--sp-6) 0 var(--sp-2)">Status</p>
+  <div class="swatches" data-token-list="success,success-soft,warning,warning-soft,danger,danger-soft,info,info-soft"></div>
+</section>
+
+<!-- ============ TYPOGRAPHY ============ -->
+<section class="section" id="type">
+  <div class="section__head">
+    <span class="overline">Foundations</span>
+    <h2 class="t-h2">Typography</h2>
+    <p>Inter, weights 400/500/600/700. Minimum body size <code>text-sm</code>; inputs ≥16px on mobile. Dashboard page titles use <code>t-h2</code>; <code>t-h1</code>/<code>t-display</code> reserved for marketing.</p>
+  </div>
+  <div class="card">
+    <div class="type-row"><div class="type-row__meta"><b class="t-h2" style="font-size:var(--fs-h1)">Display / H1</b><span>48/56 · 700 · −0.02em — marketing hero</span></div><div class="type-row__sample t-display">Infrastructure, made approachable</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>Page title</b><span>28/36 · 600 · −0.01em — dashboard pages</span></div><div class="type-row__sample t-h2">Applications</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>H3</b><span>22/30 · 600 — card heading</span></div><div class="type-row__sample t-h3">Billuc_Solution · Amsterdam</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>H4</b><span>18/26 · 600 — subheading</span></div><div class="type-row__sample t-h4">Recent deployments</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>Body</b><span>16/24 · 400 — default</span></div><div class="type-row__sample t-body">Deployments build on the target server with BuildKit and activate only after health checks pass.</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>Small</b><span>14/20 · 400 — secondary, table cells</span></div><div class="type-row__sample t-sm">Last deploy 12 minutes ago · commit 9f2c1ab</div></div>
+    <div class="type-row"><div class="type-row__meta"><b>Overline</b><span>12/16 · 600 · +0.08em — labels</span></div><div class="type-row__sample"><span class="overline">Server metrics</span></div></div>
+    <div class="type-row"><div class="type-row__meta"><b>Mono</b><span>13px — logs, code, ids</span></div><div class="type-row__sample mono">bsm/shop:release-01JQ · 41230 ms</div></div>
+  </div>
+</section>
+
+<!-- ============ SPACING ============ -->
+<section class="section" id="spacing">
+  <div class="section__head">
+    <span class="overline">Foundations</span>
+    <h2 class="t-h2">Spacing &amp; radius</h2>
+    <p>4px base unit. Card padding 20, panel 16, field stack 16, button rows 12, table cells 12.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="card">
+      <div class="card__title">Spacing scale</div>
+      <div class="space-row"><code>sp-1</code><span class="space-bar" style="width:.25rem"></span><span>4px</span></div>
+      <div class="space-row"><code>sp-2</code><span class="space-bar" style="width:.5rem"></span><span>8px — icon ↔ label</span></div>
+      <div class="space-row"><code>sp-3</code><span class="space-bar" style="width:.75rem"></span><span>12px — button rows</span></div>
+      <div class="space-row"><code>sp-4</code><span class="space-bar" style="width:1rem"></span><span>16px — field stack, panels</span></div>
+      <div class="space-row"><code>sp-5</code><span class="space-bar" style="width:1.25rem"></span><span>20px — card padding</span></div>
+      <div class="space-row"><code>sp-6</code><span class="space-bar" style="width:1.5rem"></span><span>24px</span></div>
+      <div class="space-row"><code>sp-8</code><span class="space-bar" style="width:2rem"></span><span>32px</span></div>
+      <div class="space-row"><code>sp-12</code><span class="space-bar" style="width:3rem"></span><span>48px — sections</span></div>
+    </div>
+    <div class="card">
+      <div class="card__title">Radius &amp; elevation</div>
+      <div class="btn-row" style="margin-bottom:var(--sp-4)">
+        <span class="badge" style="border-radius:var(--r-sm);height:2rem">r-sm · 4</span>
+        <span class="badge" style="border-radius:var(--r-md);height:2rem">r-md · 8 — buttons/inputs</span>
+        <span class="badge" style="border-radius:var(--r-lg);height:2rem">r-lg · 12 — cards</span>
+        <span class="badge">r-full — pills</span>
+      </div>
+      <div class="btn-row">
+        <div class="card" style="padding:var(--sp-3);box-shadow:var(--shadow-sm)">shadow-sm</div>
+        <div class="card" style="padding:var(--sp-3);box-shadow:var(--shadow-md)">shadow-md</div>
+        <div class="card" style="padding:var(--sp-3);box-shadow:var(--shadow-lg)">shadow-lg</div>
+      </div>
+      <p class="card__note">Never mix <code>shadow-md</code> with a strong border on the same surface.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUTTONS ============ -->
+<section class="section" id="buttons">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Buttons</h2>
+    <p>Sizes 32/40/48. Bold appearance: 600-weight labels, solid indigo primary. If it navigates it's an <code>&lt;a&gt;</code>; if it acts it's a <code>&lt;button&gt;</code>.</p>
+  </div>
+  <div class="card">
+    <div class="btn-matrix">
+      <div class="btn-matrix__col"><span class="overline">Primary</span><button class="btn btn--primary"><svg class="icon icon--sm"><use href="#i-plus"/></svg>Deploy</button><button class="btn btn--primary btn--sm">Deploy</button><button class="btn btn--primary btn--lg">Deploy</button></div>
+      <div class="btn-matrix__col"><span class="overline">Secondary</span><button class="btn btn--secondary">Redeploy</button><button class="btn btn--secondary btn--sm">Redeploy</button><button class="btn btn--secondary btn--lg">Redeploy</button></div>
+      <div class="btn-matrix__col"><span class="overline">Soft / Ghost</span><button class="btn btn--soft">View log</button><button class="btn btn--ghost">Cancel</button></div>
+      <div class="btn-matrix__col"><span class="overline">Danger</span><button class="btn btn--danger"><svg class="icon icon--sm"><use href="#i-trash"/></svg>Delete app</button><button class="btn btn--danger btn--sm">Delete</button></div>
+      <div class="btn-matrix__col"><span class="overline">Plain</span><button class="btn btn--plain">Roll back to this version</button><button class="btn btn--plain">Scopes explained</button></div>
+      <div class="btn-matrix__col"><span class="overline">Icon</span><button class="btn btn--secondary btn--icon" aria-label="Refresh"><svg class="icon"><use href="#i-rotate"/></svg></button><button class="btn btn--ghost btn--icon btn--sm" aria-label="Start" data-tooltip="Start app"><svg class="icon"><use href="#i-play"/></svg></button></div>
+      <div class="btn-matrix__col"><span class="overline">States</span><button class="btn btn--primary is-loading"><svg class="spinner"></svg><span class="btn__label">Deploying…</span></button><button class="btn btn--secondary" disabled>Disabled</button></div>
+      <div class="btn-matrix__col"><span class="overline">Links</span><a class="link" href="#buttons">Primary link</a><a class="link link--muted" href="#buttons">Muted link</a><a class="link link--external" href="#buttons">External</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORMS ============ -->
+<section class="section" id="forms">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Form controls</h2>
+    <p>Field anatomy: label → input → hint. Required marks, invalid state via <code>aria-invalid</code>, focus ring on both themes.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="card">
+      <div class="card__title">Add application — deploy from GitHub</div>
+      <form class="form-stack" onsubmit="return false">
+        <div class="field">
+          <label class="label" for="f-repo">Repository <span class="req" aria-hidden="true">*</span></label>
+          <div class="input-group">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input class="input" id="f-repo" type="text" placeholder="owner/repository">
+          </div>
+          <p class="hint">Only repositories granted to the Billuc GitHub App appear here.</p>
+        </div>
+        <div class="field">
+          <label class="label" id="f-branch-l">Branch</label>
+          <div class="select">
+            <button class="select__trigger" id="f-branch" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="f-branch-l">
+              <span class="select__value" id="f-branch-val">main</span>
+              <svg class="icon icon--sm select__chev"><use href="#i-chev"/></svg>
+            </button>
+            <ul class="select__menu" role="listbox" id="f-branch-menu" hidden>
+              <li role="option" tabindex="-1" aria-selected="true">main</li>
+              <li role="option" tabindex="-1" aria-selected="false">develop</li>
+              <li role="option" tabindex="-1" aria-selected="false">release/v1</li>
+            </ul>
+          </div>
+          <p class="hint">Every push to this branch deploys automatically.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="f-name">Application name <span class="req" aria-hidden="true">*</span></label>
+          <input class="input" id="f-name" type="text" value="shop" aria-invalid="true" aria-describedby="f-name-err">
+          <p class="hint hint--error" id="f-name-err">An application named “shop” already exists on this server.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="f-notes">Build notes</label>
+          <textarea class="textarea" id="f-notes" placeholder="Optional — we detect everything else automatically"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn--primary" type="submit"><svg class="icon icon--sm"><use href="#i-rocket"/></svg>Deploy now</button>
+          <button class="btn btn--ghost" type="reset">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card__title">Choices &amp; switches</div>
+      <label class="check-row"><input type="checkbox" class="check" checked> Automatic updates (push to <code>main</code>)</label>
+      <label class="check-row"><input type="checkbox" class="check"> Deploy workers too</label>
+      <label class="check-row"><input type="checkbox" class="check" disabled> Preview deployments (coming later)</label>
+      <div class="switch-row">
+        <div><div class="t-sm t-semi">Auto-rollback banner</div><div class="hint">Offer one-click rollback when the live release fails probes.</div></div>
+        <button class="switch" role="switch" aria-checked="true" aria-label="Auto-rollback banner"><span class="switch__thumb"></span></button>
+      </div>
+      <div class="switch-row">
+        <div><div class="t-sm t-semi">Allow destructive SQL console</div><div class="hint">“I know what I’m doing” switch — session-scoped.</div></div>
+        <button class="switch" role="switch" aria-checked="false" aria-label="Allow destructive SQL"><span class="switch__thumb"></span></button>
+      </div>
+      <div style="margin-top:var(--sp-4)">
+        <p class="overline" style="margin-bottom:var(--sp-2)">Database engine</p>
+        <label class="check-row"><input type="radio" class="check check--radio" name="db" checked> PostgreSQL — recommended</label>
+        <label class="check-row"><input type="radio" class="check check--radio" name="db"> MySQL</label>
+        <label class="check-row"><input type="radio" class="check check--radio" name="db" disabled> MongoDB — coming soon</label>
+      </div>
+      <div class="field" style="margin-top:var(--sp-4);max-width:14rem">
+        <label class="label" for="f-native">Retention</label>
+        <select class="select-native" id="f-native"><option>Last 3 releases</option><option>Last 5 releases</option><option>Last 10 releases</option></select>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATUS ============ -->
+<section class="section" id="status">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Status chips &amp; badges</h2>
+    <p>One vocabulary for workload and server state. Chips are always text + dot — never color-only (accessibility).</p>
+  </div>
+  <div class="card">
+    <div class="btn-row" style="row-gap:var(--sp-3)">
+      <span class="chip chip--running"><span class="chip__dot"></span>Running</span>
+      <span class="chip chip--building"><span class="chip__dot"></span>Building</span>
+      <span class="chip chip--deploying"><span class="chip__dot"></span>Deploying</span>
+      <span class="chip chip--degraded"><span class="chip__dot"></span>Degraded</span>
+      <span class="chip chip--failed"><span class="chip__dot"></span>Failed</span>
+      <span class="chip chip--offline"><span class="chip__dot"></span>Offline</span>
+      <span class="chip"><span class="chip__dot"></span>Stopped</span>
+    </div>
+    <p class="overline" style="margin:var(--sp-5) 0 var(--sp-2)">Badges (meta)</p>
+    <div class="btn-row">
+      <span class="badge">draft</span><span class="badge badge--primary">v1.0</span><span class="badge badge--info">webhook ok</span><span class="badge badge--success">backed up</span><span class="badge badge--warning">disk 82%</span><span class="badge badge--danger">health failing</span>
+    </div>
+    <p class="card__note">Mapping — Running: success · Building: info · Deploying: primary · Degraded: warning · Failed/Offline: danger · Stopped: neutral. Live states pulse gently (respects reduced-motion).</p>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="section" id="stats">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Stat tiles &amp; meters</h2>
+    <p>Server capacity at a glance. Meter color follows thresholds (ok / warn / crit); numbers are tabular.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat__label">CPU</div><div class="stat__value">23%</div><div class="meter"><div class="meter__fill meter__fill--ok" style="width:23%"></div></div><div class="stat__meta">4 vCPU · load 0.8</div></div>
+    <div class="stat"><div class="stat__label">Memory</div><div class="stat__value">3.1 GiB</div><div class="meter"><div class="meter__fill meter__fill--warn" style="width:64%"></div></div><div class="stat__meta">of 4.8 GiB usable</div></div>
+    <div class="stat"><div class="stat__label">Disk</div><div class="stat__value">82%</div><div class="meter"><div class="meter__fill meter__fill--crit" style="width:82%"></div></div><div class="stat__meta">18.4 GB free — alert at 80%</div></div>
+    <div class="stat"><div class="stat__label">Applications</div><div class="stat__value">7</div><div class="meter"><div class="meter__fill" style="width:54%"></div></div><div class="stat__meta">5 running · 1 building · 1 stopped</div></div>
+  </div>
+</section>
+
+<!-- ============ TABLE ============ -->
+<section class="section" id="table">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Data table workbench</h2>
+    <p>Compact cells, uppercase column headers, row selection with bulk bar, kebab row-menu, pagination. Tables scroll inside their wrapper on narrow screens.</p>
+  </div>
+  <div class="card card--flush tbl-demo">
+    <div class="bulk-bar" id="bulkbar" hidden>
+      <span class="bulk-bar__count" id="bulkcount">2 selected</span>
+      <div class="bulk-bar__actions">
+        <button class="btn btn--sm btn--secondary">Restart</button>
+        <button class="btn btn--sm btn--danger">Stop</button>
+        <button class="btn btn--sm btn--ghost" id="bulkclear">Clear</button>
+      </div>
+    </div>
+    <div class="tbl-bar">
+      <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search applications…" aria-label="Search applications"></div>
+      <button class="btn btn--secondary btn--sm"><svg class="icon icon--sm"><use href="#i-upload"/></svg>Upload ZIP</button>
+      <span class="tbl-bar__spacer"></span>
+      <button class="btn btn--primary btn--sm"><svg class="icon icon--sm"><use href="#i-plus"/></svg>Add application</button>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="cell-check"><input type="checkbox" class="check" id="selall" aria-label="Select all"></th>
+            <th data-sort><span class="col-label">Application</span></th>
+            <th>Status</th>
+            <th>Server</th>
+            <th>Domain</th>
+            <th class="num">Last deploy</th>
+            <th class="cell-menu"><span class="t-faint">·</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="cell-check"><input type="checkbox" class="check row-sel" aria-label="Select shop"></td><td><div class="cell-name"><span class="trunc">shop</span></div></td><td><span class="chip chip--running"><span class="chip__dot"></span>Running</span></td><td class="t-muted">Billuc_Solution</td><td class="mono">shop.example.com</td><td class="num t-muted">12 min ago</td><td class="cell-menu"><div class="dropdown-btn"><button class="btn btn--ghost btn--icon btn--sm" aria-haspopup="true" aria-label="Row actions"><svg class="icon"><use href="#i-kebab"/></svg></button><div class="dropdown-btn__panel" hidden><button class="dropdown-btn__item"><svg class="icon icon--sm"><use href="#i-rotate"/></svg>Redeploy</button><button class="dropdown-btn__item"><svg class="icon icon--sm"><use href="#i-pause"/></svg>Stop</button><div class="dropdown-btn__divider"></div><button class="dropdown-btn__item dropdown-btn__item--danger"><svg class="icon icon--sm"><use href="#i-trash"/></svg>Delete…</button></div></div></td></tr>
+          <tr><td class="cell-check"><input type="checkbox" class="check row-sel" aria-label="Select marketing-site"></td><td><div class="cell-name"><span class="trunc">marketing-site</span></div></td><td><span class="chip chip--building"><span class="chip__dot"></span>Building</span></td><td class="t-muted">Billuc_Solution</td><td class="mono">billuc.example.com</td><td class="num t-muted">just now</td><td class="cell-menu"><div class="dropdown-btn"><button class="btn btn--ghost btn--icon btn--sm" aria-haspopup="true" aria-label="Row actions"><svg class="icon"><use href="#i-kebab"/></svg></button><div class="dropdown-btn__panel" hidden><button class="dropdown-btn__item"><svg class="icon icon--sm"><use href="#i-rotate"/></svg>Redeploy</button><div class="dropdown-btn__divider"></div><button class="dropdown-btn__item dropdown-btn__item--danger"><svg class="icon icon--sm"><use href="#i-trash"/></svg>Delete…</button></div></div></td></tr>
+          <tr><td class="cell-check"><input type="checkbox" class="check row-sel" aria-label="Select api"></td><td><div class="cell-name"><span class="trunc">api</span></div></td><td><span class="chip chip--degraded"><span class="chip__dot"></span>Degraded</span></td><td class="t-muted">Billuc_Solution</td><td class="mono">api.example.com</td><td class="num t-muted">2 h ago</td><td class="cell-menu"><div class="dropdown-btn"><button class="btn btn--ghost btn--icon btn--sm" aria-haspopup="true" aria-label="Row actions"><svg class="icon"><use href="#i-kebab"/></svg></button><div class="dropdown-btn__panel" hidden><button class="dropdown-btn__item"><svg class="icon icon--sm"><use href="#i-rotate"/></svg>Redeploy</button><div class="dropdown-btn__divider"></div><button class="dropdown-btn__item dropdown-btn__item--danger"><svg class="icon icon--sm"><use href="#i-trash"/></svg>Delete…</button></div></div></td></tr>
+          <tr><td class="cell-check"><input type="checkbox" class="check row-sel" aria-label="Select reports-worker"></td><td><div class="cell-name"><span class="trunc">reports-worker</span></div></td><td><span class="chip"><span class="chip__dot"></span>Stopped</span></td><td class="t-muted">Billuc_Solution</td><td class="t-muted">—</td><td class="num t-muted">3 d ago</td><td class="cell-menu"><div class="dropdown-btn"><button class="btn btn--ghost btn--icon btn--sm" aria-haspopup="true" aria-label="Row actions"><svg class="icon"><use href="#i-kebab"/></svg></button><div class="dropdown-btn__panel" hidden><button class="dropdown-btn__item"><svg class="icon icon--sm"><use href="#i-play"/></svg>Start</button><div class="dropdown-btn__divider"></div><button class="dropdown-btn__item dropdown-btn__item--danger"><svg class="icon icon--sm"><use href="#i-trash"/></svg>Delete…</button></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span class="pagination__info">Showing <strong>1–4</strong> of <strong>7</strong> applications</span>
+      <span class="page-size">Rows <select aria-label="Rows per page"><option>10</option><option>25</option></select></span>
+      <div class="pagination__pages">
+        <button class="page-btn page-btn--icon" disabled aria-label="Previous"><svg class="icon icon--sm" style="transform:rotate(90deg)"><use href="#i-chev"/></svg></button>
+        <button class="page-btn" aria-current="page">1</button><button class="page-btn">2</button>
+        <button class="page-btn page-btn--icon" aria-label="Next"><svg class="icon icon--sm" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></button>
+      </div>
+    </div>
+    <div class="tbl-empty" hidden id="tblempty">
+      <div class="empty" style="padding:var(--sp-8) var(--sp-4)">
+        <div class="empty__icon"><svg class="icon icon--lg"><use href="#i-grid"/></svg></div>
+        <h4>No applications yet</h4>
+        <p>Applications are your websites, APIs, and workers. Deploy one from GitHub or a ZIP — we detect everything automatically.</p>
+        <div class="btn-row"><button class="btn btn--primary"><svg class="icon icon--sm"><use href="#i-plus"/></svg>Add application</button><a class="link" href="#table">What is an application?</a></div>
+      </div>
+    </div>
+  </div>
+  <p class="card__note" style="margin-top:var(--sp-3)">Tip: the empty state above can be toggled from the command palette (<kbd>⌘K</kbd> → “toggle empty state”).</p>
+</section>
+
+<!-- ============ LOGS & TIMELINE ============ -->
+<section class="section" id="logs">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Logs &amp; deployment timeline</h2>
+    <p>Monospace log body with muted timestamps and severity colors; deployments as a rail-timeline with status dots and side meta.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="card card--flush">
+      <div class="log__head"><svg class="icon icon--sm"><use href="#i-terminal"/></svg><span>Deploy — build · shop · release 01JQ…</span><span style="margin-left:auto" class="chip chip--building"><span class="chip__dot"></span>Building</span></div>
+      <div class="log log--boxed"><div class="log__body">
+        <div class="log__line"><span class="log__time">09:31:02</span><span>== fetch == pinning snapshot 9f2c1ab (zip upload ok)</span></div>
+        <div class="log__line"><span class="log__time">09:31:04</span><span>== detect == React app (Vite) · build: npm run build · out: dist/</span></div>
+        <div class="log__line"><span class="log__time">09:31:06</span><span>== build == npm ci (cache hit on lockfile layer)</span></div>
+        <div class="log__line log__line--warn"><span class="log__time">09:32:41</span><span>warn: chunk 4 exceeds 500 kB — consider code splitting</span></div>
+        <div class="log__line"><span class="log__time">09:32:58</span><span class="log__line--ok">== build == done in 114.2 s · image bsm/shop:01JQ</span></div>
+        <div class="log__line"><span class="log__time">09:33:01</span><span>== health == probe / → 200 (3/3) · switching traffic</span></div>
+        <div class="log__line"><span class="log__time">09:33:02</span><span class="log__line--ok">== activate == live · https://shop.example.com</span></div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="card__title">Deployments</div>
+      <div class="timeline">
+        <div class="timeline__item"><div class="timeline__rail"><span class="timeline__dot timeline__dot--running"></span></div><div class="timeline__body"><div class="timeline__title">fix: hero image — <span class="mono">9f2c1ab</span></div><div class="timeline__meta">webhook · pushed by amunga · build 114 s</div></div><div class="timeline__side"><span class="chip chip--running"><span class="chip__dot"></span>Live</span><div class="timeline__meta">12 min ago</div></div></div>
+        <div class="timeline__item"><div class="timeline__rail"><span class="timeline__dot timeline__dot--deploying"></span></div><div class="timeline__body"><div class="timeline__title">feat: pricing page — <span class="mono">c81f4de</span></div><div class="timeline__meta">webhook · health check in progress</div></div><div class="timeline__side"><span class="chip chip--deploying"><span class="chip__dot"></span>Deploying</span><div class="timeline__meta">just now</div></div></div>
+        <div class="timeline__item"><div class="timeline__rail"><span class="timeline__dot timeline__dot--failed"></span></div><div class="timeline__body"><div class="timeline__title">chore: bump deps — <span class="mono">44a90f2</span></div><div class="timeline__meta">failed at health check — old release kept live</div></div><div class="timeline__side"><button class="btn btn--plain btn--sm">Open log</button><div class="timeline__meta">2 h ago</div></div></div>
+        <div class="timeline__item"><div class="timeline__rail"><span class="timeline__dot timeline__dot--running"></span></div><div class="timeline__body"><div class="timeline__title">ZIP upload (shop-nov.zip)</div><div class="timeline__meta">manual · rolled back to 9f2c1ab</div></div><div class="timeline__side"><span class="badge">rolled back</span><div class="timeline__meta">1 d ago</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ALERTS / TOASTS / SKELETON ============ -->
+<section class="section" id="feedback">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Alerts, toasts, skeletons</h2>
+    <p>Errors follow the pattern: what happened → why → what to do. Toasts auto-dismiss with a progress line.</p>
+  </div>
+  <div class="demo-grid">
+    <div class="card" style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      <div class="alert alert--danger"><svg class="icon alert__icon"><use href="#i-x-c"/></svg><div class="alert__body"><div class="alert__title">Agent can’t reach the dashboard</div><div class="alert__msg">Your apps are still running. We’ll reconnect automatically — usually this fixes itself in minutes.</div><div class="alert__actions"><button class="btn btn--sm btn--secondary">Why might this happen?</button></div></div><button class="alert__close" aria-label="Dismiss"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
+      <div class="alert alert--warning"><svg class="icon alert__icon"><use href="#i-warn"/></svg><div class="alert__body"><div class="alert__title">Disk at 82% on Billuc_Solution</div><div class="alert__msg">Builds stop below the 5 GB floor. Cleanups are one click and preview reclaimable space.</div></div><button class="alert__close" aria-label="Dismiss"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
+      <div class="alert alert--success"><svg class="icon alert__icon"><use href="#i-check-c"/></svg><div class="alert__body"><div class="alert__title">Certificate issued</div><div class="alert__msg">shop.example.com is live with HTTPS — renewal is automatic.</div></div><button class="alert__close" aria-label="Dismiss"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
+      <div class="alert alert--info"><svg class="icon alert__icon"><use href="#i-info"/></svg><div class="alert__body"><div class="alert__title">Deployment took longer than usual</div><div class="alert__msg">Still health-checking. Your current site stays online until the new version passes.</div><div class="alert__actions"><button class="btn btn--sm btn--ghost">Open log</button></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card__title">Toasts &amp; skeletons</div>
+      <div class="btn-row">
+        <button class="btn btn--secondary btn--sm" id="toast-info">Default toast</button>
+        <button class="btn btn--secondary btn--sm" id="toast-ok">Success toast</button>
+        <button class="btn btn--danger btn--sm" id="toast-err">Error toast</button>
+        <button class="btn btn--ghost btn--sm" id="toast-action">With action</button>
+      </div>
+      <div style="margin-top:var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2)">
+        <span class="skeleton skeleton--text" style="width:60%"></span>
+        <span class="skeleton skeleton--text" style="width:85%"></span>
+        <span class="skeleton skeleton--text" style="width:40%"></span>
+      </div>
+      <p class="card__note">Skeletons shimmer ≤1.4 s; under reduced-motion everything collapses to instant states.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OVERLAYS ============ -->
+<section class="section" id="overlays">
+  <div class="section__head">
+    <span class="overline">Components</span>
+    <h2 class="t-h2">Overlays — drawer, sheet, palette</h2>
+    <p>Right drawer for task detail on desktop; bottom sheet on mobile (same component). Command palette on <kbd>⌘K</kbd>/<kbd>Ctrl K</kbd>.</p>
+  </div>
+  <div class="card">
+    <div class="btn-row">
+      <button class="btn btn--secondary" id="open-drawer"><svg class="icon icon--sm"><use href="#i-terminal"/></svg>Open deployment drawer</button>
+      <button class="btn btn--secondary" id="open-sheet">Open bottom sheet</button>
+      <button class="btn btn--soft" id="open-cmdk">Command palette <kbd>⌘K</kbd></button>
+    </div>
+    <p class="card__note">Z-index scale: dropdown 60 · sticky 100 · drawer 150 · modal 200 · toast 300 · tooltip 400 · context 500. Never invent a z-index.</p>
+  </div>
+</section>
+
+<!-- ============ APP SHELL PREVIEW ============ -->
+<section class="section" id="shell">
+  <div class="section__head">
+    <span class="overline">Composition</span>
+    <h2 class="t-h2">App shell preview</h2>
+    <p>Sidebar 15rem → icon rail ≤1080px → off-canvas drawer ≤820px. Top bar is sticky and blurred. Below: a Home-dashboard mock composed only from system components.</p>
+  </div>
+  <div class="frame shell shell--preview" id="shell-preview">
+    <aside class="shell__sidebar" style="border-right:1px solid var(--border)">
+      <div class="shell__brand"><span class="specbar__dot"></span><span class="shell__brand-name">Billuc Server Manager</span></div>
+      <nav class="shell__nav" aria-label="Primary">
+        <a class="nav-item is-active" href="#shell"><svg class="icon"><use href="#i-grid"/></svg><span class="nav-item__label">Home</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-server"/></svg><span class="nav-item__label">Servers</span><span class="nav-item__badge">2</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-grid"/></svg><span class="nav-item__label">Applications</span><span class="nav-item__badge">7</span></a>
+        <span class="shell__group-label">Manage</span>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-globe"/></svg><span class="nav-item__label">Domains &amp; DNS</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-db"/></svg><span class="nav-item__label">Databases</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-folder"/></svg><span class="nav-item__label">Files</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-mail"/></svg><span class="nav-item__label">Email</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-archive"/></svg><span class="nav-item__label">Backups</span></a>
+        <span class="shell__group-label">System</span>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-shield"/></svg><span class="nav-item__label">Security</span></a>
+        <a class="nav-item" href="#shell"><svg class="icon"><use href="#i-key"/></svg><span class="nav-item__label">API tokens</span></a>
+      </nav>
+      <div class="shell__foot"><span class="badge badge--success">All systems normal</span></div>
+    </aside>
+    <div class="shell__main">
+      <div class="topbar">
+        <button class="btn btn--ghost btn--icon btn--sm topbar__burger" id="burger" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <span class="topbar__title">Home</span><span class="topbar__spacer"></span>
+        <div class="input-group" style="width:14rem"><svg class="icon"><use href="#i-search"/></svg><input class="input" placeholder="Search…" aria-label="Search"></div>
+        <button class="btn btn--ghost btn--icon btn--sm" aria-label="Toggle theme" id="theme-swap"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="btn btn--primary btn--sm"><svg class="icon icon--sm"><use href="#i-plus"/></svg>Add application</button>
+      </div>
+      <div class="content" style="padding:var(--sp-5)">
+        <div class="page-head">
+          <div><h1>Home</h1><p class="page-head__sub">Is everything okay? Five seconds, one glance.</p></div>
+          <div class="page-head__actions"><div class="seg" aria-label="Range"><button>24h</button><button class="is-active">7d</button><button>30d</button></div></div>
+        </div>
+        <div class="stats" style="margin-bottom:var(--sp-4)">
+          <div class="stat"><div class="stat__label">Servers</div><div class="stat__value">2</div><div class="meter"><div class="meter__fill meter__fill--warn" style="width:64%"></div></div><div class="stat__meta">1 healthy · 1 degraded</div></div>
+          <div class="stat"><div class="stat__label">Applications</div><div class="stat__value">7</div><div class="meter"><div class="meter__fill meter__fill--ok" style="width:71%"></div></div><div class="stat__meta">5 running · 1 building · 1 stopped</div></div>
+          <div class="stat"><div class="stat__label">Certificates</div><div class="stat__value">6/6</div><div class="meter"><div class="meter__fill meter__fill--ok" style="width:100%"></div></div><div class="stat__meta">all auto-renewing</div></div>
+          <div class="stat"><div class="stat__label">Backups</div><div class="stat__value">Last night</div><div class="meter"><div class="meter__fill meter__fill--ok" style="width:88%"></div></div><div class="stat__meta">verified restore: 12 Nov</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card card--flush">
+            <div class="tbl-demo">
+              <div class="card__title" style="margin-bottom:var(--sp-3)">Applications</div>
+              <table class="tbl" style="min-width:16rem">
+                <tbody>
+                  <tr><td><div class="cell-name"><span class="trunc">shop</span></div></td><td><span class="chip chip--running"><span class="chip__dot"></span>Running</span></td><td class="num t-muted t-xs">12 min ago</td></tr>
+                  <tr><td><div class="cell-name"><span class="trunc">marketing-site</span></div></td><td><span class="chip chip--building"><span class="chip__dot"></span>Building</span></td><td class="num t-muted t-xs">just now</td></tr>
+                  <tr><td><div class="cell-name"><span class="trunc">api</span></div></td><td><span class="chip chip--degraded"><span class="chip__dot"></span>Degraded</span></td><td class="num t-muted t-xs">2 h ago</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card__title">Attention needed</div>
+            <div class="alert alert--warning" style="margin-bottom:var(--sp-3)"><svg class="icon alert__icon"><use href="#i-warn"/></svg><div class="alert__body"><div class="alert__title">Disk at 82% on Billuc_Solution</div><div class="alert__msg">Old releases and build cache can free ~4.8 GB.</div><div class="alert__actions"><button class="btn btn--sm btn--secondary">Clean up</button></div></div></div>
+            <div class="alert alert--danger"><svg class="icon alert__icon"><use href="#i-x-c"/></svg><div class="alert__body"><div class="alert__title">API health failing on /healthz</div><div class="alert__msg">Your live release is unaffected — last good version still serving.</div><div class="alert__actions"><button class="btn btn--sm btn--secondary">Open log</button></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MOTION & A11Y ============ -->
+<section class="section" id="motion">
+  <div class="section__head"><span class="overline">Foundations</span><h2 class="t-h2">Motion &amp; accessibility</h2></div>
+  <div class="demo-grid">
+    <div class="card"><div class="card__title">Motion</div><p class="t-sm t-muted">Hover/focus transitions 180ms <code>ease-std</code>; enters 180ms <code>ease-enter</code>; exits 120ms <code>ease-exit</code>; nothing over 300ms except skeleton shimmer. Pressed = <code>translateY(1px)</code>, never scale.</p></div>
+    <div class="card"><div class="card__title">Accessibility</div><p class="t-sm t-muted">Focus ring 3px soft + 2px offset on both themes · WCAG AA contrast · status = text + dot (never color-only) · touch targets ≥44px via hit area · <code>aria-busy</code> loading buttons · inputs ≥16px on mobile · reduced-motion and forced-colors supported.</p></div>
+    <div class="card"><div class="card__title">Interaction taxonomy</div><p class="t-sm t-muted">Navigate → <code>&lt;a&gt;</code>. Act → <code>&lt;button&gt;</code>. Never <code>&lt;div role="button"&gt;</code>, never <code>&lt;a href="#" onclick&gt;</code>. Icon-only buttons carry <code>aria-label</code> (and a tooltip in toolbars).</p></div>
+  </div>
+</section>
+
+<footer class="section" style="text-align:center;color:var(--text-3);font-size:var(--fs-xs)">
+  BSM Design System v0.1 · adapted from Master Baseline v1.0 · Bold · Compact · Light &amp; Dark
+</footer>
+
+<!-- ============ OVERLAY MARKUP ============ -->
+<div class="toast-stack" id="toasts"></div>
+
+<div class="drawer" id="drawer" hidden>
+  <button class="drawer__scrim" aria-label="Close drawer" data-close-drawer></button>
+  <div class="drawer__panel drawer__panel--right" role="dialog" aria-modal="true" aria-labelledby="dw-title">
+    <div class="drawer__head"><h3 id="dw-title">Deploy — build · shop</h3><button class="btn btn--ghost btn--icon btn--sm" data-close-drawer aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer__body">
+      <div class="field" style="margin-bottom:var(--sp-4)"><span class="label">Release</span><span class="mono">bsm/shop:01JQ3XK2 · 114.2 s</span></div>
+      <div class="field" style="margin-bottom:var(--sp-4)"><span class="label">Health check</span><span class="chip chip--running"><span class="chip__dot"></span>Passing 3/3</span></div>
+      <div class="log"><div class="log__line"><span class="log__time">09:32:58</span><span class="log__line--ok">build done · image bsm/shop:01JQ</span></div><div class="log__line"><span class="log__time">09:33:01</span><span>probe / → 200 (3/3) · switching traffic</span></div><div class="log__line"><span class="log__time">09:33:02</span><span class="log__line--ok">live · https://shop.example.com</span></div></div>
+      <div class="card__note">Pipeline: fetch → detect → build → release → health check → activate. Failed gates never touch the live release.</div>
+    </div>
+    <div class="drawer__foot"><button class="btn btn--ghost" data-close-drawer>Close</button><button class="btn btn--secondary">View full log</button><button class="btn btn--primary">Roll back</button></div>
+  </div>
+</div>
+
+<div class="drawer" id="sheet" hidden>
+  <button class="drawer__scrim" aria-label="Close sheet" data-close-drawer></button>
+  <div class="drawer__panel drawer__panel--bottom" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <div class="drawer__head"><h3 id="sh-title">Add database</h3><button class="btn btn--ghost btn--icon btn--sm" data-close-drawer aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="drawer__body form-stack">
+      <div class="field"><label class="label" for="sh-name">Name</label><input class="input" id="sh-name" value="shop-db"></div>
+      <div class="field"><label class="label">Engine</label>
+        <label class="check-row"><input type="radio" class="check check--radio" name="sheng" checked> PostgreSQL — recommended</label>
+        <label class="check-row"><input type="radio" class="check check--radio" name="sheng"> MySQL</label>
+      </div>
+      <p class="hint">We generate the password and inject <code>DATABASE_URL</code> — you never copy credentials.</p>
+    </div>
+    <div class="drawer__foot"><button class="btn btn--ghost" data-close-drawer>Cancel</button><button class="btn btn--primary">Create database</button></div>
+  </div>
+</div>
+
+<div class="cmdk-overlay" id="cmdk" hidden>
+  <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="cmdk__input-row"><svg class="icon"><use href="#i-search"/></svg><input class="cmdk__input" id="cmdk-input" placeholder="Type a command or search…" aria-label="Command search"></div>
+    <ul class="cmdk__list" id="cmdk-list">
+      <li class="cmdk__group-label">Navigate</li>
+      <li class="cmdk__item" data-cmd="Home"><svg class="icon icon--sm"><use href="#i-grid"/></svg>Home<kbd>G H</kbd></li>
+      <li class="cmdk__item" data-cmd="Applications"><svg class="icon icon--sm"><use href="#i-grid"/></svg>Applications<kbd>G A</kbd></li>
+      <li class="cmdk__item" data-cmd="Servers"><svg class="icon icon--sm"><use href="#i-server"/></svg>Servers<kbd>G S</kbd></li>
+      <li class="cmdk__item" data-cmd="Databases"><svg class="icon icon--sm"><use href="#i-db"/></svg>Databases<kbd>G D</kbd></li>
+      <li class="cmdk__group-label">Actions</li>
+      <li class="cmdk__item" data-cmd="Add application"><svg class="icon icon--sm"><use href="#i-plus"/></svg>Add application<kbd>N</kbd></li>
+      <li class="cmdk__item" data-cmd="Toggle theme"><svg class="icon icon--sm"><use href="#i-moon"/></svg>Toggle light / dark<kbd>T</kbd></li>
+      <li class="cmdk__item" data-cmd="Toggle empty state"><svg class="icon icon--sm"><use href="#i-grid"/></svg>Toggle table empty state</li>
+    </ul>
+    <div class="cmdk__empty" hidden>No matching commands</div>
+    <div class="cmdk__foot"><span><kbd>↑↓</kbd> navigate</span><span><kbd>↵</kbd> select</span><span><kbd>esc</kbd> close</span></div>
+  </div>
+</div>
+
+<script>
+/* ============ Styleguide behavior (demo-only) ============ */
+(function(){
+  var html=document.documentElement;
+  function seg(id,attr,cb){
+    var el=document.getElementById(id);
+    el.addEventListener('click',function(e){
+      var b=e.target.closest('[data-'+attr+'-opt]'); if(!b)return;
+      el.querySelectorAll('button').forEach(function(x){x.classList.toggle('is-active',x===b)});
+      cb(b.getAttribute('data-'+attr+'-opt'));
+    });
+  }
+  function persist(k,v){try{localStorage.setItem('bsm-'+k,v)}catch(e){}}
+  function restore(){
+    ['theme','density','appearance'].forEach(function(k){
+      var v=null; try{v=localStorage.getItem('bsm-'+k)}catch(e){}
+      if(v) html.setAttribute('data-'+k,v);
+    });
+    syncSegs();
+    paintSwatches();
+  }
+  function syncSegs(){
+    [['seg-theme','theme'],['seg-density','density'],['seg-appearance','appearance']].forEach(function(p){
+      var el=document.getElementById(p[0]),cur=html.getAttribute('data-'+p[1]);
+      el.querySelectorAll('button').forEach(function(b){
+        b.classList.toggle('is-active',b.getAttribute('data-'+p[1]+'-opt')===cur);
+      });
+    });
+  }
+  seg('seg-theme','theme',function(v){html.setAttribute('data-theme',v);persist('theme',v);paintSwatches()});
+  seg('seg-density','density',function(v){html.setAttribute('data-density',v);persist('density',v)});
+  seg('seg-appearance','appearance',function(v){html.setAttribute('data-appearance',v);persist('appearance',v)});
+
+  /* live hex labels for swatches */
+  function paintSwatches(){
+    document.querySelectorAll('[data-token-list]').forEach(function(grid){
+      var cs=getComputedStyle(html);
+      grid.innerHTML='';
+      grid.getAttribute('data-token-list').split(',').forEach(function(name){
+        var hex=cs.getPropertyValue('--'+name).trim();
+        var d=document.createElement('div');d.className='swatch';
+        d.innerHTML='<div class="swatch__chip" style="background:var(--'+name+')"></div>'+
+          '<div class="swatch__meta"><b>--'+name+'</b><span class="swatch__hex">'+hex+'</span></div>';
+        grid.appendChild(d);
+      });
+    });
+  }
+  var ts=document.getElementById('theme-swap');
+  if(ts) ts.addEventListener('click',function(){
+    var v=html.getAttribute('data-theme')==='dark'?'light':'dark';
+    html.setAttribute('data-theme',v);persist('theme',v);syncSegs();paintSwatches();
+  });
+
+  /* tabs (segmented in topbar demo only) */
+
+  /* custom select */
+  var trig=document.getElementById('f-branch'),menu=document.getElementById('f-branch-menu');
+  function closeSel(){menu.hidden=true;trig.setAttribute('aria-expanded','false')}
+  trig.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=trig.getAttribute('aria-expanded')==='true';
+    open?closeSel():(menu.hidden=false,trig.setAttribute('aria-expanded','true'));
+  });
+  menu.addEventListener('click',function(e){
+    var o=e.target.closest('[role="option"]'); if(!o)return;
+    menu.querySelectorAll('[role="option"]').forEach(function(x){x.setAttribute('aria-selected',x===o?'true':'false')});
+    document.getElementById('f-branch-val').textContent=o.textContent;
+    closeSel();
+  });
+  document.addEventListener('click',function(e){ if(!trig.contains(e.target)&&!menu.contains(e.target)) closeSel(); });
+
+  /* switches */
+  document.querySelectorAll('.switch').forEach(function(s){
+    s.addEventListener('click',function(){s.setAttribute('aria-checked',s.getAttribute('aria-checked')==='true'?'false':'true')});
+  });
+
+  /* table selection + bulk bar */
+  var selall=document.getElementById('selall'),rows=[].slice.call(document.querySelectorAll('.row-sel')),
+      bulk=document.getElementById('bulkbar'),cnt=document.getElementById('bulkcount'),
+      emptyEl=document.getElementById('tblempty'),tblRows=document.querySelectorAll('#table tbody tr');
+  function upd(){
+    var n=rows.filter(function(r){return r.checked}).length;
+    bulk.hidden=n===0;cnt.textContent=n+' selected';
+    selall.indeterminate=n>0&&n<rows.length;selall.checked=n===rows.length;
+    rows.forEach(function(r){r.closest('tr').classList.toggle('is-selected',r.checked)});
+  }
+  selall.addEventListener('change',function(){rows.forEach(function(r){r.checked=selall.checked});upd()});
+  rows.forEach(function(r){r.addEventListener('change',upd)});
+  document.getElementById('bulkclear').addEventListener('click',function(){rows.forEach(function(r){r.checked=false});upd()});
+  window.toggleEmpty=function(){
+    var on=emptyEl.hidden; emptyEl.hidden=!on;
+    tblRows.forEach(function(tr){tr.style.display=on?'none':''});
+    document.querySelector('#table .tbl-bar').style.display=on?'none':'';
+    document.querySelector('#table .pagination').style.display=on?'none':'';
+  };
+
+  /* row menus */
+  document.querySelectorAll('.dropdown-btn').forEach(function(d){
+    var btn=d.querySelector('button'),panel=d.querySelector('.dropdown-btn__panel');
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=!panel.hidden;
+      document.querySelectorAll('.dropdown-btn__panel').forEach(function(p){p.hidden=true});
+      panel.hidden=open;
+    });
+  });
+  document.addEventListener('click',function(){document.querySelectorAll('.dropdown-btn__panel').forEach(function(p){p.hidden=true})});
+
+  /* toasts */
+  var stack=document.getElementById('toasts');
+  function toast(msg,kind,action){
+    var t=document.createElement('div');t.className='toast'+(kind?' toast--'+kind:'');
+    t.innerHTML='<span class="toast__msg">'+msg+'</span>'+
+      (action?'<button class="toast__action">'+action+'</button>':'')+
+      '<button class="toast__close" aria-label="Dismiss"><svg class="icon icon--sm"><use href="#i-x"/></svg></button>'+
+      '<span class="toast__progress"></span>';
+    stack.appendChild(t);
+    var bar=t.querySelector('.toast__progress');bar.style.transition='width 4s linear';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.width='0%'})});
+    function out(){t.classList.add('is-out');setTimeout(function(){t.remove()},220)}
+    t.querySelector('.toast__close').addEventListener('click',out);
+    var act=t.querySelector('.toast__action'); if(act) act.addEventListener('click',out);
+    setTimeout(out,4000);
+  }
+  document.getElementById('toast-info').addEventListener('click',function(){toast('Deployment queued — position 1 in line')});
+  document.getElementById('toast-ok').addEventListener('click',function(){toast('Certificate issued for shop.example.com','success')});
+  document.getElementById('toast-err').addEventListener('click',function(){toast('Health check failed — old release still live','error')});
+  document.getElementById('toast-action').addEventListener('click',function(){toast('Agent reconnected — 1 deployment completed while offline',null,'View')});
+
+  /* drawer + sheet */
+  function bindDrawer(id){var el=document.getElementById(id);
+    el.addEventListener('click',function(e){ if(e.target.closest('[data-close-drawer]')){el.classList.remove('is-open');setTimeout(function(){el.hidden=true},200)} });
+  }
+  bindDrawer('drawer');bindDrawer('sheet');
+  document.getElementById('open-drawer').addEventListener('click',function(){var el=document.getElementById('drawer');el.hidden=false;requestAnimationFrame(function(){el.classList.add('is-open')})});
+  document.getElementById('open-sheet').addEventListener('click',function(){var el=document.getElementById('sheet');el.hidden=false;requestAnimationFrame(function(){el.classList.add('is-open')})});
+
+  /* mobile nav */
+  var shellPrev=document.getElementById('shell-preview');
+  document.getElementById('burger').addEventListener('click',function(){shellPrev.classList.toggle('shell--nav-open')});
+  shellPrev.querySelector('.shell__sidebar').addEventListener('click',function(e){
+    if(e.target.closest('.nav-item')) shellPrev.classList.remove('shell--nav-open');
+  });
+
+  /* command palette */
+  var cmdk=document.getElementById('cmdk'),input=document.getElementById('cmdk-input'),
+      list=document.getElementById('cmdk-list'),emptyMsg=cmdk.querySelector('.cmdk__empty'),
+      items=[].slice.call(list.querySelectorAll('.cmdk__item')),hover=0;
+  function openCmdk(){cmdk.hidden=false;input.value='';filter();input.focus();hover=0;mark()}
+  function closeCmdk(){cmdk.hidden=true}
+  function visible(){return items.filter(function(i){return !i.hidden})}
+  function mark(){items.forEach(function(i){i.classList.remove('is-hover')});
+    var v=visible(); if(v.length) v[Math.min(hover,v.length-1)].classList.add('is-hover')}
+  function filter(){
+    var q=input.value.toLowerCase(),n=0;
+    items.forEach(function(i){var hit=i.getAttribute('data-cmd').toLowerCase().indexOf(q)>-1;i.hidden=!hit;if(hit)n++});
+    emptyMsg.hidden=n>0;hover=0;mark();
+  }
+  function run(item){
+    var cmd=item.getAttribute('data-cmd');
+    if(cmd==='Toggle theme'){ts.click()}
+    else if(cmd==='Toggle empty state'){toggleEmpty()}
+    else toast('Demo: “'+cmd+'”');
+    closeCmdk();
+  }
+  document.getElementById('open-cmdk').addEventListener('click',openCmdk);
+  cmdk.addEventListener('click',function(e){ if(e.target===cmdk||e.target.closest('.cmdk__item')){ if(e.target.closest('.cmdk__item'))run(e.target.closest('.cmdk__item')); else closeCmdk(); }});
+  input.addEventListener('input',filter);
+  document.addEventListener('keydown',function(e){
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdk.hidden?openCmdk():closeCmdk();return}
+    if(cmdk.hidden)return;
+    if(e.key==='Escape')closeCmdk();
+    else if(e.key==='ArrowDown'){e.preventDefault();hover=Math.min(hover+1,visible().length-1);mark()}
+    else if(e.key==='ArrowUp'){e.preventDefault();hover=Math.max(hover-1,0);mark()}
+    else if(e.key==='Enter'){var v=visible();if(v.length)run(v[Math.min(hover,v.length-1)])}
+  });
+
+  restore();
+})();
+</script>
+</body>
+</html>
