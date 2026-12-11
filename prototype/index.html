@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-density="80" data-appearance="bold">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Billuc Server Manager M0 interactive prototype">
+<title>BSM — Server Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../design-system/tokens.css"><link rel="stylesheet" href="../design-system/bsm.css">
+<link rel="stylesheet" href="prototype.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#" data-page="overview"><span class="brand-mark">B</span><span><strong>billuc</strong><small>SERVER MANAGER</small></span></a>
+  <div class="workspace-label">WORKSPACE</div>
+  <nav class="nav-group" aria-label="Main navigation">
+    <button class="nav-item active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+    <button class="nav-item" data-page="servers"><span class="nav-icon">▤</span>Servers <span class="nav-count">1</span></button>
+    <button class="nav-item" data-page="applications"><span class="nav-icon">▦</span>Applications <span class="nav-count">3</span></button>
+    <button class="nav-item" data-page="domains"><span class="nav-icon">◎</span>Domains</button>
+    <button class="nav-item" data-page="databases"><span class="nav-icon">▥</span>Databases</button>
+  </nav>
+  <div class="sidebar-bottom"><div class="server-mini"><span class="status-dot online"></span><span><strong>Billuc_Solution</strong><small>Amsterdam · Connected</small></span><span class="chip chip--running">Online</span></div><div class="user-mini"><span class="avatar">BL</span><span><strong>Workspace owner</strong><small>Personal workspace</small></span><button class="btn btn--icon btn--sm btn--ghost" aria-label="Account options">···</button></div></div>
+</aside>
+<div class="mobile-scrim" id="scrim"></div>
+<main class="main-area">
+<header class="topbar"><div class="topbar-left"><button class="btn btn--icon btn--ghost menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button><div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="crumb">Overview</strong></div></div><div class="topbar-actions"><span class="connection"><i></i>All systems operational</span><button class="btn btn--icon btn--ghost" aria-label="Notifications">♧</button><button class="btn btn--secondary btn--sm" id="themeToggle"><span id="themeIcon">☾</span><span id="themeLabel">Dark mode</span></button><span class="avatar">BL</span></div></header>
+<div class="page-wrap" id="pageContent"></div>
+</main>
+</div>
+<div class="drawer" id="modal" hidden><button class="drawer__scrim" data-close aria-label="Close dialog"></button><section class="drawer__panel drawer__panel--right" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="drawer__head"><h3 id="modalTitle">Add item</h3><button class="btn btn--icon btn--ghost" data-close aria-label="Close">×</button></header><div class="drawer__body" id="modalBody"></div><footer class="drawer__foot" id="modalFoot"></footer></section></div>
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
